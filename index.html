@@ -907,9 +907,16 @@
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
         const base = createDefaultState();
+        const savedSessionUserId = sessionStorage.getItem(STORAGE_KEY + '_session_user');
+        const validSessionUser = savedSessionUserId && Array.isArray(parsed.users)
+          ? parsed.users.find((u) => u.id === savedSessionUserId)
+          : null;
+
         return {
           ...base,
           ...parsed,
+          // Always default to logged-out on a fresh link/tab session unless authenticated in this session
+          currentUserId: validSessionUser ? validSessionUser.id : null,
           users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : base.users,
           userData: parsed.userData && typeof parsed.userData === 'object' ? parsed.userData : base.userData
         };
@@ -927,7 +934,17 @@
     };
 
     function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      const persisted = {
+        ...appState,
+        // Do not persist an active logged-in session in shared localStorage across link opens
+        currentUserId: null
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
+      if (appState.currentUserId) {
+        sessionStorage.setItem(STORAGE_KEY + '_session_user', appState.currentUserId);
+      } else {
+        sessionStorage.removeItem(STORAGE_KEY + '_session_user');
+      }
     }
 
     function ensureUserDataBucket(userId) {
@@ -1080,6 +1097,7 @@
 
     function handleLogout() {
       appState.currentUserId = null;
+      sessionStorage.removeItem(STORAGE_KEY + '_session_user');
       saveState();
       syncAuthVisibility();
       document.getElementById('loginPassword').value = '';
