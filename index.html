@@ -1083,6 +1083,7 @@
         username,
         passwordHash: btoa(password),
         role: 'member',
+        familyOwnerId: null,
         avatar: AVATAR_PRESETS[appState.users.length % AVATAR_PRESETS.length]
       };
 
@@ -1727,9 +1728,14 @@
         `).join('');
       }
 
-      // Family members list
+      // Family members list (only members belonging to current/target family)
       const chips = document.getElementById('familyMembersChips');
-      const members = appState.users.filter((u) => u.role !== 'admin');
+      const familyOwnerId = target.role === 'member' && target.familyOwnerId ? target.familyOwnerId : target.id;
+      const members = appState.users.filter((u) => {
+        if (u.id === current.id || u.id === target.id) return false;
+        if (u.role === 'admin') return false;
+        return u.familyOwnerId === familyOwnerId || u.familyOwnerId === current.id || u.familyOwnerId === target.id;
+      });
       chips.innerHTML = members.map((m) =>
         `<span class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">${escapeHtml(m.fullName)} (@${escapeHtml(m.username)})</span>`
       ).join('');
@@ -1816,15 +1822,19 @@
 
     function handleAddFamilyMember(event) {
       event.preventDefault();
+      const current = getCurrentUser();
+      const target = getTargetUser();
       const fullName = document.getElementById('memberFullName').value.trim();
       const username = document.getElementById('memberUsername').value.trim();
       const password = document.getElementById('memberPassword').value;
 
-      if (!fullName || !username || !password) return;
+      if (!current || !target || !fullName || !username || !password) return;
       if (appState.users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
         showToast(appState.lang === 'km' ? 'ឈ្មោះអ្នកប្រើប្រាស់នេះមានរួចហើយ។' : 'Username already exists.');
         return;
       }
+
+      const ownerId = target.role === 'member' && target.familyOwnerId ? target.familyOwnerId : target.id;
 
       const member = {
         id: 'u_' + Date.now(),
@@ -1832,6 +1842,7 @@
         username,
         passwordHash: btoa(password),
         role: 'member',
+        familyOwnerId: ownerId,
         avatar: AVATAR_PRESETS[appState.users.length % AVATAR_PRESETS.length]
       };
 
