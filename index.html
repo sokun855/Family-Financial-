@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Financial Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+    }
+    .nav-item.active {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.35);
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-[100] hidden max-w-sm rounded-2xl bg-slate-900 text-white px-4 py-3 text-sm font-semibold shadow-2xl border border-slate-700/80 transition-all">
+    <span id="toastMessage"></span>
+  </div>
+
+  <!-- AUTH SCREEN (LOGIN / SIGN UP) -->
+  <div id="authScreen" class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white shadow-2xl border border-slate-200/80 overflow-hidden">
+      <!-- Top Header with Compact Language Selector & Logo -->
+      <div class="px-6 pt-6 pb-5 bg-gradient-to-r from-slate-900 to-slate-800 text-white">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-base font-extrabold tracking-tight" data-i18n="authBrandTitle">Family Financial Tracker</h1>
+              <p class="text-[11px] text-slate-300" data-i18n="authBrandSubtitle">គ្រប់គ្រងចំណូល-ចំណាយ និងហានិភ័យ</p>
+            </div>
+          </div>
+
+          <!-- Compact Language Toggle -->
+          <div class="inline-flex rounded-xl bg-slate-950/60 p-1 border border-slate-700/80 text-xs font-bold shrink-0">
+            <button type="button" onclick="setLanguage('km')" id="authLangKm" class="px-2.5 py-1 rounded-lg transition">ខ្មែរ</button>
+            <button type="button" onclick="setLanguage('en')" id="authLangEn" class="px-2.5 py-1 rounded-lg transition">EN</button>
+          </div>
+        </div>
+
+        <!-- Auth Mode Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-950/50 p-1">
+          <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow transition" data-i18n="tabLogin">
+            ចូលប្រើប្រាស់
+          </button>
+          <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition" data-i18n="tabRegister">
+            ចុះឈ្មោះថ្មី
+          </button>
+        </div>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="loginFormContainer" class="p-6 space-y-4">
+        <form onsubmit="handleLogin(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="usernameLabel">ឈ្មោះអ្នកប្រើប្រាស់</label>
+            <input id="loginUsername" type="text" required autocomplete="username" placeholder="ឧ. dara_family" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="passwordLabel">ពាក្យសម្ងាត់</label>
+            <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="ឧ. mypass2026" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-lg shadow-emerald-600/25 transition" data-i18n="signInBtn">
+            ចូលប្រើប្រាស់ប្រព័ន្ធ
+          </button>
+        </form>
+
+        <!-- Recovery Buttons Strictly Below Sign In -->
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+          <button type="button" onclick="openRecoveryModal('username')" class="text-slate-600 hover:text-emerald-700 transition" data-i18n="forgotUsernameBtn">
+            ភ្លេចឈ្មោះអ្នកប្រើប្រាស់?
+          </button>
+          <button type="button" onclick="openRecoveryModal('password')" class="text-slate-600 hover:text-emerald-700 transition" data-i18n="forgotPasswordBtn">
+            ភ្លេចពាក្យសម្ងាត់?
+          </button>
+        </div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="registerFormContainer" class="hidden p-6">
+        <form onsubmit="handleRegister(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fullNameLabel">ឈ្មោះពេញ</label>
+            <input id="regFullName" type="text" required placeholder="ឧ. សុខ ដារ៉ា (Sok Dara)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="usernameLabel">ឈ្មោះអ្នកប្រើប្រាស់</label>
+            <input id="regUsername" type="text" required placeholder="ឧ. dara_family" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="passwordLabel">ពាក្យសម្ងាត់</label>
+            <input id="regPassword" type="password" required minlength="4" placeholder="ឧ. family2026" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <p id="registerErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-lg transition" data-i18n="createAccountBtn">
+            បង្កើតគណនីថ្មី
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-30 bg-slate-900/50 hidden lg:hidden no-print"></div>
+
+    <!-- SIDEBAR DRAWER -->
+    <aside id="sidebarDrawer" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-white border-r border-slate-200/90 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 no-print">
+      <div>
+        <!-- Drawer Profile Header -->
+        <div class="p-5 border-b border-slate-100">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full" data-i18n="menuTitle">ម៉ឺនុយប្រព័ន្ធ</span>
+            <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">✕</button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <img id="drawerAvatar" src="" alt="Avatar" class="w-12 h-12 rounded-2xl object-cover border border-slate-200 bg-slate-100" />
+            <div class="min-w-0 flex-1">
+              <p id="drawerFullName" class="text-sm font-extrabold text-slate-900 truncate"></p>
+              <p id="drawerMeta" class="text-xs text-slate-500 truncate"></p>
+            </div>
+          </div>
+
+          <!-- Language Switcher Above Home -->
+          <div class="mt-4">
+            <label class="block text-[11px] font-bold text-slate-500 mb-1.5" data-i18n="languageLabel">ភាសា / Language</label>
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+              <button type="button" onclick="setLanguage('km')" id="navLangKm" class="py-1.5 rounded-lg text-xs font-bold transition">ខ្មែរ</button>
+              <button type="button" onclick="setLanguage('en')" id="navLangEn" class="py-1.5 rounded-lg text-xs font-bold transition">English</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="p-3 space-y-1">
+          <button type="button" onclick="navigateTo('home')" data-nav="home" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition">
+            <span>🏠</span>
+            <span data-i18n="navHome">ទំព័រដើម</span>
+          </button>
+          <button type="button" onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition">
+            <span>📊</span>
+            <span data-i18n="navDashboard">ដាសស្បថ</span>
+          </button>
+          <button type="button" onclick="navigateTo('transactions')" data-nav="transactions" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition">
+            <span>💳</span>
+            <span data-i18n="navTransactions">ចំណូល និងចំណាយ</span>
+          </button>
+          <button type="button" onclick="navigateTo('reports')" data-nav="reports" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition">
+            <span>📑</span>
+            <span data-i18n="navReports">របាយការណ៍ និងចំណេញខាត</span>
+          </button>
+          <button type="button" onclick="navigateTo('settings')" data-nav="settings" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold text-slate-700 hover:bg-slate-100 transition">
+            <span>⚙️</span>
+            <span data-i18n="navSettings">ការកំណត់</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Logout Footer -->
+      <div class="p-4 border-t border-slate-100">
+        <button type="button" onclick="handleLogout()" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-bold transition" data-i18n="logoutBtn">
+          ចាកចេញពីប្រព័ន្ធ
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 bg-emerald-600/95 backdrop-blur border-b border-emerald-700/80 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="toggleMobileSidebar(true)" aria-label="Open Menu" class="lg:hidden p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex-1 flex flex-col items-center justify-center min-w-0 px-2">
+          <div class="flex items-center justify-center gap-2 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-white/15 border border-white/30 flex items-center justify-center text-white shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h2 id="pageHeaderTitle" class="text-base sm:text-lg font-extrabold text-white truncate">Family Financial</h2>
+          </div>
+          <p id="activeViewingBanner" class="text-[11px] font-semibold text-emerald-100 truncate"></p>
+        </div>
+
+        <!-- Top-Right Profile Avatar Picker -->
+        <div class="relative flex items-center gap-2.5 shrink-0">
+          <button type="button" onclick="toggleAvatarPopover()" class="flex items-center gap-2 rounded-2xl border border-emerald-400/50 bg-white/95 hover:bg-white px-2.5 py-1.5 transition">
+            <img id="topBarAvatar" src="" alt="Profile" class="w-8 h-8 rounded-xl object-cover bg-emerald-50" />
+            <span id="topBarUserName" class="hidden sm:inline text-xs font-bold text-slate-900 max-w-[120px] truncate"></span>
+          </button>
+
+          <!-- Avatar Selection Popover -->
+          <div id="avatarPopover" class="hidden absolute right-0 top-12 z-50 w-72 rounded-2xl bg-white shadow-2xl border border-slate-200 p-4 space-y-3">
+            <p class="text-xs font-extrabold text-slate-800" data-i18n="chooseAvatarTitle">ជ្រើសរើសរូបប្រូហ្វាល</p>
+            <div id="avatarPresetGrid" class="grid grid-cols-4 gap-2"></div>
+            <div class="pt-2 border-t border-slate-100">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1" data-i18n="uploadAvatarLabel">បង្ហោះរូបភាពផ្ទាល់ខ្លួន</label>
+              <input type="file" accept="image/*" onchange="handleCustomAvatarUpload(event)" class="block w-full text-[11px] text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW CONTAINERS -->
+      <main class="flex-1 p-4 sm:p-6 space-y-6 max-w-7xl w-full mx-auto">
+
+        <!-- 1. HOME VIEW -->
+        <section id="view-home" class="space-y-6">
+          <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-900 text-white p-6 sm:p-8 shadow-lg">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-emerald-300 mb-1" data-i18n="homeBadge">សង្ខេបហិរញ្ញវត្ថុគ្រួសារ</p>
+                <h3 id="homeWelcomeTitle" class="text-2xl sm:text-3xl font-extrabold"></h3>
+                <p class="text-sm text-slate-300 mt-1" data-i18n="homeSubtitle">តាមដានចំណូល ចំណាយ ចំណេញ-ខាត និងកម្រិតហានិភ័យប្រចាំថ្ងៃ។</p>
+              </div>
+              <div class="flex flex-wrap gap-2.5 no-print">
+                <button type="button" onclick="navigateTo('transactions')" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs sm:text-sm font-extrabold transition" data-i18n="quickAddTxBtn">
+                  + ចុះចំណូល / ចំណាយ
+                </button>
+                <button type="button" onclick="navigateTo('dashboard')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold transition" data-i18n="quickViewDashBtn">
+                  មើលដាសស្បថ និងក្រាប
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="glass-card rounded-2xl p-5">
+              <p class="text-xs font-bold text-slate-500" data-i18n="kpiTotalIncome">ចំណូលសរុប</p>
+              <p id="kpiIncome" class="text-2xl font-extrabold text-emerald-600 mt-1.5">$0.00</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <p class="text-xs font-bold text-slate-500" data-i18n="kpiTotalExpense">ចំណាយសរុប</p>
+              <p id="kpiExpense" class="text-2xl font-extrabold text-rose-600 mt-1.5">$0.00</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <p class="text-xs font-bold text-slate-500" data-i18n="kpiNetProfit">ចំណេញ / ខាតសុទ្ធ</p>
+              <p id="kpiNet" class="text-2xl font-extrabold text-slate-900 mt-1.5">$0.00</p>
+            </div>
+            <div class="glass-card rounded-2xl p-5">
+              <p class="text-xs font-bold text-slate-500" data-i18n="kpiRiskLevel">កម្រិតហានិភ័យ</p>
+              <div id="kpiRiskBadge" class="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800"></div>
+            </div>
+          </div>
+
+          <!-- Recent Transactions on Home -->
+          <div class="glass-card rounded-3xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="text-base font-extrabold text-slate-900" data-i18n="recentTxTitle">ប្រតិបត្តិការថ្មីៗ</h4>
+              <button type="button" onclick="navigateTo('transactions')" class="text-xs font-bold text-emerald-700 hover:underline" data-i18n="seeAllBtn">មើលទាំងអស់ →</button>
+            </div>
+            <div id="homeRecentTxList" class="divide-y divide-slate-100"></div>
+          </div>
+        </section>
+
+        <!-- 2. DASHBOARD VIEW -->
+        <section id="view-dashboard" class="hidden space-y-6">
+          <!-- Filter & PDF Bar -->
+          <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4 no-print">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="dateFromLabel">ចាប់ពីថ្ងៃទី</label>
+                <input id="dashDateFrom" type="date" onchange="renderDashboard()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="dateToLabel">ដល់ថ្ងៃទី</label>
+                <input id="dashDateTo" type="date" onchange="renderDashboard()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="resetDateFilters('dash')" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50" data-i18n="clearFilterBtn">សម្អាតកាលបរិច្ឆេទ</button>
+              <button type="button" onclick="downloadReportPDF('dashboard')" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow transition" data-i18n="downloadPdfBtn">ទាញយក PDF</button>
+            </div>
+          </div>
+
+          <!-- Charts Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass-card rounded-3xl p-5 sm:p-6">
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-900 mb-3" data-i18n="chartIncomeExpenseTitle">ក្រាបប្រៀបធៀប ចំណូល និងចំណាយ</h4>
+              <div class="h-64">
+                <canvas id="incomeExpenseChart"></canvas>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-5 sm:p-6">
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-900 mb-3" data-i18n="chartProfitLossTitle">ក្រាបរបាយការណ៍ ចំណេញ និងខាត</h4>
+              <div class="h-64">
+                <canvas id="profitLossChart"></canvas>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-5 sm:p-6">
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-900 mb-3" data-i18n="chartCategoryTitle">ក្រាបចំណាយ និងចំណូលតាមប្រភេទ</h4>
+              <div class="h-64">
+                <canvas id="categoryBreakdownChart"></canvas>
+              </div>
+            </div>
+
+            <div class="glass-card rounded-3xl p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-3">
+                <h4 class="text-sm sm:text-base font-extrabold text-slate-900" data-i18n="chartRiskTitle">ក្រាបកម្រិតហានិភ័យ (បៃតង / លឿង / ក្រហម)</h4>
+                <span id="dashRiskStatusText" class="text-xs font-extrabold px-2.5 py-1 rounded-full"></span>
+              </div>
+              <div class="h-64">
+                <canvas id="riskLevelChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. TRANSACTIONS VIEW -->
+        <section id="view-transactions" class="hidden space-y-6">
+          <div class="glass-card rounded-3xl p-5 sm:p-6">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mb-4" data-i18n="addTxFormTitle">ចុះបញ្ជីចំណូល / ចំណាយថ្មី</h3>
+
+            <form onsubmit="handleAddTransaction(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+              <!-- Type -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="txTypeLabel">ប្រភេទប្រតិបត្តិការ</label>
+                <select id="txType" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="expense" data-i18n="typeExpense">ចំណាយ (Expense)</option>
+                  <option value="income" data-i18n="typeIncome">ចំណូល (Income)</option>
+                </select>
+              </div>
+
+              <!-- Category with Occupation Presets + Autocomplete/Custom Typing -->
+              <div class="relative">
+                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="txCategoryLabel">ប្រភេទ (ជ្រើសរើស ឬវាយបញ្ចូល)</label>
+                <input
+                  id="txCategory"
+                  type="text"
+                  required
+                  autocomplete="off"
+                  onfocus="openCategoryDropdown()"
+                  oninput="filterCategoryDropdown()"
+                  placeholder="ប្រាក់ខែបុគ្គលិក, លក់ដូរ, សំណង់..."
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                />
+                <div id="categoryDropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-40 max-h-60 overflow-y-auto rounded-2xl bg-white border border-slate-200 shadow-xl p-1.5 space-y-0.5"></div>
+              </div>
+
+              <!-- Amount -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="txAmountLabel">ចំនួនទឹកប្រាក់ ($)</label>
+                <input id="txAmount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+
+              <!-- Date -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="txDateLabel">កាលបរិច្ឆេទ</label>
+                <input id="txDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+
+              <!-- Note -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="txNoteLabel">កំណត់សម្គាល់</label>
+                <input id="txNote" type="text" placeholder="ឧ. ថ្លៃម្ហូបប្រចាំថ្ងៃ..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+
+              <div class="md:col-span-2 lg:col-span-5 flex justify-end">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-lg shadow-emerald-600/20 transition" data-i18n="saveTxBtn">
+                  រក្សាទុកប្រតិបត្តិការ
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- All Transactions Table -->
+          <div class="glass-card rounded-3xl p-5 sm:p-6 overflow-x-auto">
+            <h4 class="text-base font-extrabold text-slate-900 mb-4" data-i18n="allTxTableTitle">បញ្ជីចំណូល និងចំណាយទាំងអស់</h4>
+            <table class="w-full text-left border-collapse min-w-[640px]">
+              <thead>
+                <tr class="border-b border-slate-200 text-xs font-extrabold text-slate-500 uppercase">
+                  <th class="py-3 px-3" data-i18n="colDate">កាលបរិច្ឆេទ</th>
+                  <th class="py-3 px-3" data-i18n="colType">ប្រភេទប្រតិបត្តិការ</th>
+                  <th class="py-3 px-3" data-i18n="colCategory">ប្រភេទ</th>
+                  <th class="py-3 px-3" data-i18n="colNote">កំណត់សម្គាល់</th>
+                  <th class="py-3 px-3 text-right" data-i18n="colAmount">ចំនួនទឹកប្រាក់</th>
+                  <th class="py-3 px-3 text-right no-print" data-i18n="colActions">សកម្មភាព</th>
+                </tr>
+              </thead>
+              <tbody id="allTransactionsBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. REPORTS & PROFIT/LOSS VIEW -->
+        <section id="view-reports" class="hidden space-y-6">
+          <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4 no-print">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="dateFromLabel">ចាប់ពីថ្ងៃទី</label>
+                <input id="repDateFrom" type="date" onchange="renderReports()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="dateToLabel">ដល់ថ្ងៃទី</label>
+                <input id="repDateTo" type="date" onchange="renderReports()" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="resetDateFilters('rep')" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50" data-i18n="clearFilterBtn">សម្អាតកាលបរិច្ឆេទ</button>
+              <button type="button" onclick="downloadReportPDF('profit-loss')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition" data-i18n="downloadPdfBtn">ទាញយក PDF</button>
+            </div>
+          </div>
+
+          <!-- Profit & Loss Summary Card -->
+          <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+              <div>
+                <h3 class="text-lg font-extrabold text-slate-900" data-i18n="profitLossReportTitle">របាយការណ៍ ចំណេញ និងខាត (Profit & Loss)</h3>
+                <p id="reportRangeLabel" class="text-xs text-slate-500 mt-0.5"></p>
+              </div>
+              <span id="reportStatusBadge" class="px-3 py-1 rounded-full text-xs font-extrabold"></span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200/70 p-4">
+                <p class="text-xs font-bold text-emerald-800" data-i18n="kpiTotalIncome">ចំណូលសរុប</p>
+                <p id="repTotalIncome" class="text-xl font-extrabold text-emerald-700 mt-1">$0.00</p>
+              </div>
+              <div class="rounded-2xl bg-rose-50/70 border border-rose-200/70 p-4">
+                <p class="text-xs font-bold text-rose-800" data-i18n="kpiTotalExpense">ចំណាយសរុប</p>
+                <p id="repTotalExpense" class="text-xl font-extrabold text-rose-700 mt-1">$0.00</p>
+              </div>
+              <div class="rounded-2xl bg-slate-100 border border-slate-200 p-4">
+                <p class="text-xs font-bold text-slate-700" data-i18n="kpiNetProfit">ចំណេញ / ខាតសុទ្ធ</p>
+                <p id="repNetResult" class="text-xl font-extrabold text-slate-900 mt-1">$0.00</p>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto pt-2">
+              <table class="w-full text-left border-collapse min-w-[540px]">
+                <thead>
+                  <tr class="border-b border-slate-200 text-xs font-extrabold text-slate-500 uppercase">
+                    <th class="py-2.5 px-3" data-i18n="colCategory">ប្រភេទ</th>
+                    <th class="py-2.5 px-3 text-right" data-i18n="kpiTotalIncome">ចំណូលសរុប</th>
+                    <th class="py-2.5 px-3 text-right" data-i18n="kpiTotalExpense">ចំណាយសរុប</th>
+                    <th class="py-2.5 px-3 text-right" data-i18n="kpiNetProfit">ចំណេញ / ខាតសុទ្ធ</th>
+                  </tr>
+                </thead>
+                <tbody id="profitLossCategoryBody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. SETTINGS VIEW -->
+        <section id="view-settings" class="hidden space-y-6">
+          <!-- Admin Target User Switcher & User Management -->
+          <div id="adminSettingsPanel" class="hidden space-y-6">
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900" data-i18n="adminInspectTitle">ពិនិត្យមើលទិន្នន័យ និងរបាយការណ៍របស់យូស័រ (Admin)</h3>
+              <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                <select id="adminTargetUserSelect" onchange="handleAdminTargetUserChange(this.value)" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold bg-white"></select>
+              </div>
+            </div>
+
+            <!-- Admin Self Account Edit -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900" data-i18n="adminSelfEditTitle">កែប្រែឈ្មោះយូស័រ និងពាក្យសម្ងាត់ Admin ផ្ទាល់ខ្លួន</h3>
+              <form onsubmit="handleAdminSelfSave(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fullNameLabel">ឈ្មោះពេញ</label>
+                  <input id="adminSelfFullName" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="usernameLabel">ឈ្មោះអ្នកប្រើប្រាស់</label>
+                  <input id="adminSelfUsername" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="passwordLabel">ពាក្យសម្ងាត់</label>
+                  <input id="adminSelfPassword" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+                </div>
+                <div class="flex items-end">
+                  <button type="submit" class="w-full py-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold" data-i18n="saveBtn">រក្សាទុក</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- All Users Table for Admin -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 overflow-x-auto">
+              <h4 class="text-base font-extrabold text-slate-900 mb-4" data-i18n="allUsersListTitle">បញ្ជីយូស័រទាំងអស់ក្នុងប្រព័ន្ធ</h4>
+              <table class="w-full text-left border-collapse min-w-[540px]">
+                <thead>
+                  <tr class="border-b border-slate-200 text-xs font-extrabold text-slate-500 uppercase">
+                    <th class="py-2.5 px-3" data-i18n="fullNameLabel">ឈ្មោះពេញ</th>
+                    <th class="py-2.5 px-3" data-i18n="usernameLabel">ឈ្មោះអ្នកប្រើប្រាស់</th>
+                    <th class="py-2.5 px-3" data-i18n="roleLabel">តួនាទី</th>
+                    <th class="py-2.5 px-3 text-right" data-i18n="colActions">សកម្មភាព</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Non-Admin Family Member Creation Panel -->
+          <div id="memberCreatePanel" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900" data-i18n="addFamilyMemberTitle">បន្ថែម ឬបង្កើតយូស័រជាសមាជិកគ្រួសារ</h3>
+            <form onsubmit="handleAddFamilyMember(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fullNameLabel">ឈ្មោះពេញ</label>
+                <input id="memberFullName" type="text" required placeholder="ឧ. សុខ ចាន់នី" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="usernameLabel">ឈ្មោះអ្នកប្រើប្រាស់</label>
+                <input id="memberUsername" type="text" required placeholder="ឧ. channy_member" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="passwordLabel">ពាក្យសម្ងាត់</label>
+                <input id="memberPassword" type="password" required minlength="4" placeholder="ឧ. member2026" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold" data-i18n="addMemberBtn">បង្កើតសមាជិកគ្រួសារ</button>
+              </div>
+            </form>
+            <div id="familyMembersChips" class="flex flex-wrap gap-2 pt-1"></div>
+          </div>
+
+          <!-- Telegram Bot Settings -->
+          <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900" data-i18n="telegramSettingsTitle">ការកំណត់បូតតេឡេក្រាម (Telegram Bot)</h3>
+            <p class="text-xs text-slate-500" data-i18n="telegramAutoRiskHint">
+              រាល់ពេលចុះ ឬកែប្រែប្រតិបត្តិការ ប្រព័ន្ធនឹងវិភាគកម្រិតហានិភ័យ (ពណ៌បៃតង / ពណ៌លឿង / ពណ៌ក្រហម) ហើយផ្ញើចូល Telegram ដោយអូតូម៉ាទិក។
+            </p>
+            <form onsubmit="handleSaveTelegram(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Bot Token</label>
+                <input id="tgBotTokenInput" type="text" placeholder="123456:ABC-DEF..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Chat ID</label>
+                <input id="tgChatIdInput" type="text" placeholder="-100123456789" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold" data-i18n="saveTelegramBtn">
+                  រក្សាទុក Telegram
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- RECOVERY MODAL (Forgot Username / Forgot Password) -->
+  <div id="recoveryModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="recoveryModalTitle" class="text-base font-extrabold text-slate-900"></h3>
+        <button type="button" onclick="closeRecoveryModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+
+      <div id="recoveryUsernamePanel" class="hidden space-y-3">
+        <p class="text-xs text-slate-500" data-i18n="recoveryUsernameDesc">បញ្ចូលឈ្មោះពេញដែលបានចុះឈ្មោះ ដើម្បីស្វែងរកឈ្មោះអ្នកប្រើប្រាស់។</p>
+        <input id="recFullNameInput" type="text" placeholder="ឧ. សុខ ដារ៉ា" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        <button type="button" onclick="lookupUsernameByFullName()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold" data-i18n="findUsernameBtn">ស្វែងរកឈ្មោះអ្នកប្រើប្រាស់</button>
+        <p id="recUsernameResult" class="text-xs font-bold text-emerald-700 bg-emerald-50 rounded-xl px-3 py-2 hidden"></p>
+      </div>
+
+      <div id="recoveryPasswordPanel" class="hidden space-y-3">
+        <p class="text-xs text-slate-500" data-i18n="recoveryPasswordDesc">បញ្ចូលឈ្មោះអ្នកប្រើប្រាស់ និងពាក្យសម្ងាត់ថ្មី។</p>
+        <input id="recUsernameInput" type="text" placeholder="ឧ. dara_family" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        <input id="recNewPasswordInput" type="password" placeholder="ពាក្យសម្ងាត់ថ្មី" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        <button type="button" onclick="resetPasswordByUsername()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold" data-i18n="resetPasswordBtn">កំណត់ពាក្យសម្ងាត់ថ្មី</button>
+        <p id="recPasswordResult" class="text-xs font-bold text-emerald-700 bg-emerald-50 rounded-xl px-3 py-2 hidden"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT TRANSACTION MODAL -->
+  <div id="editTxModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900" data-i18n="editTxModalTitle">កែប្រែប្រតិបត្តិការ</h3>
+        <button type="button" onclick="closeEditTransactionModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <form onsubmit="handleSaveEditTransaction(event)" class="space-y-3">
+        <input type="hidden" id="editTxId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="txTypeLabel">ប្រភេទប្រតិបត្តិការ</label>
+          <select id="editTxType" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="expense" data-i18n="typeExpense">ចំណាយ (Expense)</option>
+            <option value="income" data-i18n="typeIncome">ចំណូល (Income)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="txCategoryLabel">ប្រភេទ</label>
+          <input id="editTxCategory" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="txAmountLabel">ចំនួនទឹកប្រាក់ ($)</label>
+          <input id="editTxAmount" type="number" step="0.01" min="0.01" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="txDateLabel">កាលបរិច្ឆេទ</label>
+          <input id="editTxDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="txNoteLabel">កំណត់សម្គាល់</label>
+          <input id="editTxNote" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditTransactionModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700" data-i18n="cancelBtn">បោះបង់</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold" data-i18n="saveBtn">រក្សាទុក</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN EDIT USER MODAL -->
+  <div id="editUserModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900" data-i18n="editUserModalTitle">កែប្រែព័ត៌មានយូស័រ</h3>
+        <button type="button" onclick="closeAdminEditUserModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <form onsubmit="handleAdminSaveUserEdit(event)" class="space-y-3">
+        <input type="hidden" id="adminEditUserId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fullNameLabel">ឈ្មោះពេញ</label>
+          <input id="adminEditFullName" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="usernameLabel">ឈ្មោះអ្នកប្រើប្រាស់</label>
+          <input id="adminEditUsername" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="passwordLabel">ពាក្យសម្ងាត់</label>
+          <input id="adminEditPassword" type="text" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="roleLabel">តួនាទី</label>
+          <select id="adminEditRole" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+            <option value="member">member</option>
+            <option value="admin">admin</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAdminEditUserModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700" data-i18n="cancelBtn">បោះបង់</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold" data-i18n="saveBtn">រក្សាទុក</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'family_financial_tracker_v2';
+
+    const AVATAR_PRESETS = [
+      'https://api.dicebear.com/9.x/avataaars/svg?seed=Sokha&backgroundColor=b6e3f4',
+      'https://api.dicebear.com/9.x/avataaars/svg?seed=Dara&backgroundColor=c0aede',
+      'https://api.dicebear.com/9.x/avataaars/svg?seed=Bopha&backgroundColor=d1d4f9',
+      'https://api.dicebear.com/9.x/avataaars/svg?seed=Rith&backgroundColor=ffd5dc',
+      'https://api.dicebear.com/9.x/avataaars/svg?seed=Channy&backgroundColor=ffdfbf',
+      'https://api.dicebear.com/9.x/avataaars/svg?seed=Vicheka&backgroundColor=c7f9cc',
+      'https://api.dicebear.com/9.x/avataaars/svg?seed=Pisey&backgroundColor=e2ece9',
+      'https://api.dicebear.com/9.x/avataaars/svg?seed=Kosal&backgroundColor=fde2e4'
+    ];
+
+    const CATEGORY_OPTIONS = [
+      { km: 'ប្រាក់ខែបុគ្គលិកក្រុមហ៊ុន', en: 'Company Employee Salary', group: 'Employee' },
+      { km: 'ប្រាក់រង្វាន់ និងកម្រៃជើងសារក្រុមហ៊ុន', en: 'Company Bonus & Commission', group: 'Employee' },
+      { km: 'ប្រាក់បៀវត្សមន្ត្រីរាជការ', en: 'Civil Servant Salary', group: 'Civil Servant' },
+      { km: 'ប្រាក់ឧបត្ថម្ភមន្ត្រីរាជការ', en: 'Civil Servant Allowance', group: 'Civil Servant' },
+      { km: 'ប្រាក់ឈ្នួលកម្មកររោងចក្រ', en: 'Factory Worker Wage', group: 'Factory' },
+      { km: 'ថែមម៉ោងកម្មកររោងចក្រ (OT)', en: 'Factory Overtime (OT)', group: 'Factory' },
+      { km: 'ឈ្នួលធ្វើការសំណង់ / ជាងសំណង់', en: 'Construction Labor / Contractor', group: 'Construction' },
+      { km: 'សម្ភារៈសំណង់ និងជួសជុលផ្ទះ', en: 'Construction Materials & Repair', group: 'Construction' },
+      { km: 'ចំណូលលក់ដូរ / អ្នករកស៊ី', en: 'Business Sales / Merchant Revenue', group: 'Business' },
+      { km: 'ទំនិញលក់ដូរ / អាជីវករ', en: 'Merchant Stock & Inventory', group: 'Business' },
+      { km: 'ម្ហូបអាហារ និងផ្សារប្រចាំថ្ងៃ', en: 'Food & Daily Market', group: 'Daily' },
+      { km: 'ថ្លៃផ្ទះ ទឹក ភ្លើង និងអ៊ីនធឺណិត', en: 'Rent, Water, Electricity & Internet', group: 'Daily' },
+      { km: 'ការធ្វើដំណើរ និងប្រេងឥន្ធនៈ', en: 'Transport & Fuel', group: 'Daily' },
+      { km: 'សុខភាព និងព្យាបាលជំងឺ', en: 'Healthcare & Medical', group: 'Daily' },
+      { km: 'ការសិក្សា និងកូនចៅ', en: 'Education & Family Kids', group: 'Daily' },
+      { km: 'សន្សំប្រាក់ និងវិនិយោគ', en: 'Savings & Investment', group: 'Savings' }
+    ];
+
+    const I18N = {
+      km: {
+        authBrandTitle: 'Family Financial Tracker',
+        authBrandSubtitle: 'គ្រប់គ្រងចំណូល-ចំណាយ និងហានិភ័យ',
+        tabLogin: 'ចូលប្រើប្រាស់',
+        tabRegister: 'ចុះឈ្មោះថ្មី',
+        usernameLabel: 'ឈ្មោះអ្នកប្រើប្រាស់',
+        passwordLabel: 'ពាក្យសម្ងាត់',
+        fullNameLabel: 'ឈ្មោះពេញ',
+        signInBtn: 'ចូលប្រើប្រាស់ប្រព័ន្ធ',
+        createAccountBtn: 'បង្កើតគណនីថ្មី',
+        forgotUsernameBtn: 'ភ្លេចឈ្មោះអ្នកប្រើប្រាស់?',
+        forgotPasswordBtn: 'ភ្លេចពាក្យសម្ងាត់?',
+        menuTitle: 'ម៉ឺនុយប្រព័ន្ធ',
+        languageLabel: 'ភាសា / Language',
+        navHome: 'ទំព័រដើម',
+        navDashboard: 'ដាសស្បថ',
+        navTransactions: 'ចំណូល និងចំណាយ',
+        navReports: 'របាយការណ៍ និងចំណេញខាត',
+        navSettings: 'ការកំណត់',
+        logoutBtn: 'ចាកចេញពីប្រព័ន្ធ',
+        chooseAvatarTitle: 'ជ្រើសរើសរូបប្រូហ្វាល',
+        uploadAvatarLabel: 'បង្ហោះរូបភាពផ្ទាល់ខ្លួន',
+        homeBadge: 'សង្ខេបហិរញ្ញវត្ថុគ្រួសារ',
+        homeSubtitle: 'តាមដានចំណូល ចំណាយ ចំណេញ-ខាត និងកម្រិតហានិភ័យប្រចាំថ្ងៃ។',
+        quickAddTxBtn: '+ ចុះចំណូល / ចំណាយ',
+        quickViewDashBtn: 'មើលដាសស្បថ និងក្រាប',
+        kpiTotalIncome: 'ចំណូលសរុប',
+        kpiTotalExpense: 'ចំណាយសរុប',
+        kpiNetProfit: 'ចំណេញ / ខាតសុទ្ធ',
+        kpiRiskLevel: 'កម្រិតហានិភ័យ',
+        recentTxTitle: 'ប្រតិបត្តិការថ្មីៗ',
+        seeAllBtn: 'មើលទាំងអស់ →',
+        dateFromLabel: 'ចាប់ពីថ្ងៃទី',
+        dateToLabel: 'ដល់ថ្ងៃទី',
+        clearFilterBtn: 'សម្អាតកាលបរិច្ឆេទ',
+        downloadPdfBtn: 'ទាញយក PDF',
+        chartIncomeExpenseTitle: 'ក្រាបប្រៀបធៀប ចំណូល និងចំណាយ',
+        chartProfitLossTitle: 'ក្រាបរបាយការណ៍ ចំណេញ និងខាត',
+        chartCategoryTitle: 'ក្រាបចំណាយ និងចំណូលតាមប្រភេទ',
+        chartRiskTitle: 'ក្រាបកម្រិតហានិភ័យ (បៃតង / លឿង / ក្រហម)',
+        addTxFormTitle: 'ចុះបញ្ជីចំណូល / ចំណាយថ្មី',
+        txTypeLabel: 'ប្រភេទប្រតិបត្តិការ',
+        typeExpense: 'ចំណាយ (Expense)',
+        typeIncome: 'ចំណូល (Income)',
+        txCategoryLabel: 'ប្រភេទ (ជ្រើសរើស ឬវាយបញ្ចូល)',
+        txAmountLabel: 'ចំនួនទឹកប្រាក់ ($)',
+        txDateLabel: 'កាលបរិច្ឆេទ',
+        txNoteLabel: 'កំណត់សម្គាល់',
+        saveTxBtn: 'រក្សាទុកប្រតិបត្តិការ',
+        allTxTableTitle: 'បញ្ជីចំណូល និងចំណាយទាំងអស់',
+        colDate: 'កាលបរិច្ឆេទ',
+        colType: 'ប្រភេទប្រតិបត្តិការ',
+        colCategory: 'ប្រភេទ',
+        colNote: 'កំណត់សម្គាល់',
+        colAmount: 'ចំនួនទឹកប្រាក់',
+        colActions: 'សកម្មភាព',
+        profitLossReportTitle: 'របាយការណ៍ ចំណេញ និងខាត (Profit & Loss)',
+        adminInspectTitle: 'ពិនិត្យមើលទិន្នន័យ និងរបាយការណ៍របស់យូស័រ (Admin)',
+        adminSelfEditTitle: 'កែប្រែឈ្មោះយូស័រ និងពាក្យសម្ងាត់ Admin ផ្ទាល់ខ្លួន',
+        allUsersListTitle: 'បញ្ជីយូស័រទាំងអស់ក្នុងប្រព័ន្ធ',
+        roleLabel: 'តួនាទី',
+        addFamilyMemberTitle: 'បន្ថែម ឬបង្កើតយូស័រជាសមាជិកគ្រួសារ',
+        addMemberBtn: 'បង្កើតសមាជិកគ្រួសារ',
+        telegramSettingsTitle: 'ការកំណត់បូតតេឡេក្រាម (Telegram Bot)',
+        telegramAutoRiskHint: 'រាល់ពេលចុះ ឬកែប្រែប្រតិបត្តិការ ប្រព័ន្ធនឹងវិភាគកម្រិតហានិភ័យ (ពណ៌បៃតង / ពណ៌លឿង / ពណ៌ក្រហម) ហើយផ្ញើចូល Telegram ដោយអូតូម៉ាទិក។',
+        saveTelegramBtn: 'រក្សាទុក Telegram',
+        editTxModalTitle: 'កែប្រែប្រតិបត្តិការ',
+        editUserModalTitle: 'កែប្រែព័ត៌មានយូស័រ',
+        cancelBtn: 'បោះបង់',
+        saveBtn: 'រក្សាទុក',
+        recoveryUsernameDesc: 'បញ្ចូលឈ្មោះពេញដែលបានចុះឈ្មោះ ដើម្បីស្វែងរកឈ្មោះអ្នកប្រើប្រាស់។',
+        findUsernameBtn: 'ស្វែងរកឈ្មោះអ្នកប្រើប្រាស់',
+        recoveryPasswordDesc: 'បញ្ចូលឈ្មោះអ្នកប្រើប្រាស់ និងពាក្យសម្ងាត់ថ្មី។',
+        resetPasswordBtn: 'កំណត់ពាក្យសម្ងាត់ថ្មី'
+      },
+      en: {
+        authBrandTitle: 'Family Financial Tracker',
+        authBrandSubtitle: 'Track Income, Expenses & Risk',
+        tabLogin: 'Sign In',
+        tabRegister: 'Sign Up',
+        usernameLabel: 'Username',
+        passwordLabel: 'Password',
+        fullNameLabel: 'Full Name',
+        signInBtn: 'Sign In',
+        createAccountBtn: 'Create Account',
+        forgotUsernameBtn: 'Forgot Username?',
+        forgotPasswordBtn: 'Forgot Password?',
+        menuTitle: 'System Menu',
+        languageLabel: 'Language / ភាសា',
+        navHome: 'Home',
+        navDashboard: 'Dashboard',
+        navTransactions: 'Income & Expense',
+        navReports: 'Reports & P&L',
+        navSettings: 'Settings',
+        logoutBtn: 'Sign Out',
+        chooseAvatarTitle: 'Choose Profile Avatar',
+        uploadAvatarLabel: 'Upload Custom Photo',
+        homeBadge: 'Family Financial Overview',
+        homeSubtitle: 'Monitor income, expenses, profit & loss, and daily risk levels.',
+        quickAddTxBtn: '+ Add Income / Expense',
+        quickViewDashBtn: 'View Dashboard & Charts',
+        kpiTotalIncome: 'Total Income',
+        kpiTotalExpense: 'Total Expense',
+        kpiNetProfit: 'Net Profit / Loss',
+        kpiRiskLevel: 'Risk Level',
+        recentTxTitle: 'Recent Transactions',
+        seeAllBtn: 'See All →',
+        dateFromLabel: 'From Date',
+        dateToLabel: 'To Date',
+        clearFilterBtn: 'Clear Dates',
+        downloadPdfBtn: 'Download PDF',
+        chartIncomeExpenseTitle: 'Income vs Expense Comparison',
+        chartProfitLossTitle: 'Profit & Loss Report Chart',
+        chartCategoryTitle: 'Category Breakdown Chart',
+        chartRiskTitle: 'Risk Level Chart (Green / Yellow / Red)',
+        addTxFormTitle: 'Add Income / Expense Entry',
+        txTypeLabel: 'Transaction Type',
+        typeExpense: 'Expense',
+        typeIncome: 'Income',
+        txCategoryLabel: 'Category (Select or Type)',
+        txAmountLabel: 'Amount ($)',
+        txDateLabel: 'Date',
+        txNoteLabel: 'Note',
+        saveTxBtn: 'Save Transaction',
+        allTxTableTitle: 'All Income & Expense Transactions',
+        colDate: 'Date',
+        colType: 'Type',
+        colCategory: 'Category',
+        colNote: 'Note',
+        colAmount: 'Amount',
+        colActions: 'Actions',
+        profitLossReportTitle: 'Profit & Loss Report',
+        adminInspectTitle: 'Inspect User Data & Reports (Admin)',
+        adminSelfEditTitle: 'Edit Admin Own Username & Password',
+        allUsersListTitle: 'All System Users',
+        roleLabel: 'Role',
+        addFamilyMemberTitle: 'Add or Create Family Member User',
+        addMemberBtn: 'Create Family Member',
+        telegramSettingsTitle: 'Telegram Bot Settings',
+        telegramAutoRiskHint: 'Whenever a transaction is added or updated, the system analyzes the risk level (Green / Yellow / Red) and sends an automatic Telegram alert.',
+        saveTelegramBtn: 'Save Telegram',
+        editTxModalTitle: 'Edit Transaction',
+        editUserModalTitle: 'Edit User Account',
+        cancelBtn: 'Cancel',
+        saveBtn: 'Save',
+        recoveryUsernameDesc: 'Enter the registered full name to find your username.',
+        findUsernameBtn: 'Find Username',
+        recoveryPasswordDesc: 'Enter your username and a new password.',
+        resetPasswordBtn: 'Reset Password'
+      }
+    };
+
+    function createDefaultState() {
+      const today = new Date().toISOString().slice(0, 10);
+      return {
+        lang: 'km',
+        activeView: 'home',
+        currentUserId: null,
+        adminTargetUserId: 'u_admin',
+        users: [
+          {
+            id: 'u_admin',
+            fullName: 'System Administrator',
+            username: 'admin',
+            passwordHash: btoa('1234'),
+            role: 'admin',
+            avatar: AVATAR_PRESETS[0]
+          }
+        ],
+        userData: {
+          u_admin: {
+            transactions: [
+              { id: 'tx_1', type: 'income', category: 'ប្រាក់ខែបុគ្គលិកក្រុមហ៊ុន', amount: 1200, date: today, note: 'ប្រាក់ខែគោល' },
+              { id: 'tx_2', type: 'expense', category: 'ម្ហូបអាហារ និងផ្សារប្រចាំថ្ងៃ', amount: 180, date: today, note: 'ទិញម្ហូបគ្រួសារ' }
+            ],
+            telegram: { botToken: '', chatId: '' }
+          }
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const base = createDefaultState();
+        return {
+          ...base,
+          ...parsed,
+          users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : base.users,
+          userData: parsed.userData && typeof parsed.userData === 'object' ? parsed.userData : base.userData
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    let appState = loadState();
+    let charts = {
+      incomeExpense: null,
+      profitLoss: null,
+      category: null,
+      risk: null
+    };
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    function ensureUserDataBucket(userId) {
+      if (!appState.userData[userId]) {
+        appState.userData[userId] = {
+          transactions: [],
+          telegram: { botToken: '', chatId: '' }
+        };
+      }
+      if (!Array.isArray(appState.userData[userId].transactions)) {
+        appState.userData[userId].transactions = [];
+      }
+      if (!appState.userData[userId].telegram) {
+        appState.userData[userId].telegram = { botToken: '', chatId: '' };
+      }
+      return appState.userData[userId];
+    }
+
+    function getCurrentUser() {
+      return appState.users.find((u) => u.id === appState.currentUserId) || null;
+    }
+
+    function getTargetUser() {
+      const current = getCurrentUser();
+      if (!current) return null;
+      if (current.role === 'admin') {
+        return appState.users.find((u) => u.id === appState.adminTargetUserId) || current;
+      }
+      return current;
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const text = document.getElementById('toastMessage');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3200);
+    }
+
+    function setLanguage(lang) {
+      appState.lang = lang === 'en' ? 'en' : 'km';
+      document.documentElement.lang = appState.lang;
+      saveState();
+      applyTranslations();
+      if (getCurrentUser()) {
+        renderAllViews();
+      }
+    }
+
+    function applyTranslations() {
+      const dict = I18N[appState.lang] || I18N.km;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+
+      const activeClasses = ['bg-white', 'text-slate-900', 'shadow'];
+      const inactiveClasses = ['text-slate-300', 'hover:text-white'];
+      ['authLangKm', 'authLangEn'].forEach((id, idx) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        const isSelected = (idx === 0 && appState.lang === 'km') || (idx === 1 && appState.lang === 'en');
+        btn.className = `px-2.5 py-1 rounded-lg transition ${isSelected ? activeClasses.join(' ') : inactiveClasses.join(' ')}`;
+      });
+
+      ['navLangKm', 'navLangEn'].forEach((id, idx) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        const isSelected = (idx === 0 && appState.lang === 'km') || (idx === 1 && appState.lang === 'en');
+        btn.className = `py-1.5 rounded-lg text-xs font-bold transition ${isSelected ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`;
+      });
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('loginFormContainer').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerFormContainer').classList.toggle('hidden', isLogin);
+      document.getElementById('tabLoginBtn').className = `py-2 rounded-xl text-xs font-bold transition ${isLogin ? 'bg-white text-slate-900 shadow' : 'text-slate-300 hover:text-white'}`;
+      document.getElementById('tabRegisterBtn').className = `py-2 rounded-xl text-xs font-bold transition ${!isLogin ? 'bg-white text-slate-900 shadow' : 'text-slate-300 hover:text-white'}`;
+      document.getElementById('loginErrorMsg').classList.add('hidden');
+      document.getElementById('registerErrorMsg').classList.add('hidden');
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('loginErrorMsg');
+
+      const found = appState.users.find(
+        (u) => u.username.toLowerCase() === username.toLowerCase() && u.passwordHash === btoa(password)
+      );
+
+      if (!found) {
+        errEl.textContent = appState.lang === 'km'
+          ? 'ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។'
+          : 'Invalid username or password.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      appState.currentUserId = found.id;
+      appState.adminTargetUserId = found.role === 'admin' ? (appState.adminTargetUserId || found.id) : found.id;
+      ensureUserDataBucket(found.id);
+      saveState();
+      syncAuthVisibility();
+      renderAllViews();
+      showToast(appState.lang === 'km' ? `សូមស្វាគមន៍ ${found.fullName}!` : `Welcome back, ${found.fullName}!`);
+    }
+
+    function handleRegister(event) {
+      event.preventDefault();
+      const fullName = document.getElementById('regFullName').value.trim();
+      const username = document.getElementById('regUsername').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const errEl = document.getElementById('registerErrorMsg');
+
+      if (appState.users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+        errEl.textContent = appState.lang === 'km'
+          ? 'ឈ្មោះអ្នកប្រើប្រាស់នេះមានរួចហើយ។'
+          : 'This username is already taken.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const newUser = {
+        id: 'u_' + Date.now(),
+        fullName,
+        username,
+        passwordHash: btoa(password),
+        role: 'member',
+        avatar: AVATAR_PRESETS[appState.users.length % AVATAR_PRESETS.length]
+      };
+
+      appState.users.push(newUser);
+      ensureUserDataBucket(newUser.id);
+      appState.currentUserId = newUser.id;
+      saveState();
+      syncAuthVisibility();
+      renderAllViews();
+      showToast(appState.lang === 'km' ? 'បង្កើតគណនីបានជោគជ័យ!' : 'Account created successfully!');
+    }
+
+    function handleLogout() {
+      appState.currentUserId = null;
+      saveState();
+      syncAuthVisibility();
+      document.getElementById('loginPassword').value = '';
+    }
+
+    function syncAuthVisibility() {
+      const current = getCurrentUser();
+      const authScreen = document.getElementById('authScreen');
+      const appShell = document.getElementById('appShell');
+      if (current) {
+        authScreen.classList.add('hidden');
+        appShell.classList.remove('hidden');
+      } else {
+        authScreen.classList.remove('hidden');
+        appShell.classList.add('hidden');
+      }
+    }
+
+    function openRecoveryModal(mode) {
+      const modal = document.getElementById('recoveryModal');
+      const titleEl = document.getElementById('recoveryModalTitle');
+      const userPanel = document.getElementById('recoveryUsernamePanel');
+      const passPanel = document.getElementById('recoveryPasswordPanel');
+
+      document.getElementById('recUsernameResult').classList.add('hidden');
+      document.getElementById('recPasswordResult').classList.add('hidden');
+
+      if (mode === 'username') {
+        titleEl.textContent = appState.lang === 'km' ? 'ស្វែងរកឈ្មោះអ្នកប្រើប្រាស់' : 'Recover Username';
+        userPanel.classList.remove('hidden');
+        passPanel.classList.add('hidden');
+      } else {
+        titleEl.textContent = appState.lang === 'km' ? 'កំណត់ពាក្យសម្ងាត់ថ្មី' : 'Reset Password';
+        userPanel.classList.add('hidden');
+        passPanel.classList.remove('hidden');
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeRecoveryModal() {
+      document.getElementById('recoveryModal').classList.add('hidden');
+    }
+
+    function lookupUsernameByFullName() {
+      const fullName = document.getElementById('recFullNameInput').value.trim().toLowerCase();
+      const resEl = document.getElementById('recUsernameResult');
+      const match = appState.users.find((u) => u.fullName.trim().toLowerCase() === fullName);
+      resEl.classList.remove('hidden');
+      if (match) {
+        resEl.textContent = appState.lang === 'km'
+          ? `ឈ្មោះអ្នកប្រើប្រាស់របស់អ្នកគឺ៖ ${match.username}`
+          : `Your username is: ${match.username}`;
+      } else {
+        resEl.textContent = appState.lang === 'km'
+          ? 'រកមិនឃើញគណនីដែលមានឈ្មោះពេញនេះទេ។'
+          : 'No user found with that full name.';
+      }
+    }
+
+    function resetPasswordByUsername() {
+      const username = document.getElementById('recUsernameInput').value.trim().toLowerCase();
+      const newPass = document.getElementById('recNewPasswordInput').value;
+      const resEl = document.getElementById('recPasswordResult');
+      resEl.classList.remove('hidden');
+
+      if (!newPass || newPass.length < 4) {
+        resEl.textContent = appState.lang === 'km'
+          ? 'ពាក្យសម្ងាត់ថ្មីត្រូវមានយ៉ាងតិច ៤ តួអក្សរ។'
+          : 'New password must be at least 4 characters.';
+        return;
+      }
+
+      const target = appState.users.find((u) => u.username.toLowerCase() === username);
+      if (!target) {
+        resEl.textContent = appState.lang === 'km'
+          ? 'រកមិនឃើញឈ្មោះអ្នកប្រើប្រាស់នេះទេ។'
+          : 'Username not found.';
+        return;
+      }
+
+      target.passwordHash = btoa(newPass);
+      saveState();
+      resEl.textContent = appState.lang === 'km'
+        ? 'ពាក្យសម្ងាត់ថ្មីត្រូវបានរក្សាទុករួចរាល់!'
+        : 'Password updated successfully!';
+    }
+
+    function toggleMobileSidebar(open) {
+      const drawer = document.getElementById('sidebarDrawer');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (open) {
+        drawer.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        drawer.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function navigateTo(viewName) {
+      const validViews = ['home', 'dashboard', 'transactions', 'reports', 'settings'];
+      appState.activeView = validViews.includes(viewName) ? viewName : 'home';
+      saveState();
+      toggleMobileSidebar(false);
+      renderAllViews();
+    }
+
+    function renderProfileAndNav() {
+      const current = getCurrentUser();
+      const target = getTargetUser();
+      if (!current || !target) return;
+
+      document.getElementById('drawerAvatar').src = current.avatar || AVATAR_PRESETS[0];
+      document.getElementById('topBarAvatar').src = current.avatar || AVATAR_PRESETS[0];
+      document.getElementById('drawerFullName').textContent = current.fullName;
+      document.getElementById('topBarUserName').textContent = current.fullName;
+      document.getElementById('drawerMeta').textContent = `@${current.username} • ${current.role.toUpperCase()}`;
+
+      const dict = I18N[appState.lang] || I18N.km;
+      document.getElementById('pageHeaderTitle').textContent = 'Family Financial';
+
+      const viewingBanner = document.getElementById('activeViewingBanner');
+      if (viewingBanner) {
+        if (current.role === 'admin' && target.id !== current.id) {
+          viewingBanner.textContent = appState.lang === 'km'
+            ? `កំពុងពិនិត្យទិន្នន័យរបស់៖ ${target.fullName} (@${target.username})`
+            : `Viewing data for: ${target.fullName} (@${target.username})`;
+        } else {
+          viewingBanner.textContent = '';
+        }
+      }
+
+      document.querySelectorAll('[data-nav]').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-nav') === appState.activeView);
+      });
+
+      ['home', 'dashboard', 'transactions', 'reports', 'settings'].forEach((v) => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.classList.toggle('hidden', v !== appState.activeView);
+      });
+
+      renderAvatarPresets();
+    }
+
+    function toggleAvatarPopover() {
+      document.getElementById('avatarPopover').classList.toggle('hidden');
+    }
+
+    function renderAvatarPresets() {
+      const current = getCurrentUser();
+      const grid = document.getElementById('avatarPresetGrid');
+      if (!current || !grid) return;
+      grid.innerHTML = '';
+      AVATAR_PRESETS.forEach((url) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `p-1 rounded-xl border transition ${current.avatar === url ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 hover:border-slate-400'}`;
+        btn.innerHTML = `<img src="${url}" alt="Preset" class="w-10 h-10 rounded-lg object-cover mx-auto" />`;
+        btn.onclick = () => {
+          current.avatar = url;
+          saveState();
+          renderProfileAndNav();
+          document.getElementById('avatarPopover').classList.add('hidden');
+          showToast(appState.lang === 'km' ? 'បានប្តូររូបប្រូហ្វាល!' : 'Profile avatar updated!');
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleCustomAvatarUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      const current = getCurrentUser();
+      if (!file || !current) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        current.avatar = reader.result;
+        saveState();
+        renderProfileAndNav();
+        document.getElementById('avatarPopover').classList.add('hidden');
+        showToast(appState.lang === 'km' ? 'បានបង្ហោះរូបប្រូហ្វាល!' : 'Custom avatar uploaded!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function getFilteredTransactions(fromId, toId) {
+      const target = getTargetUser();
+      if (!target) return [];
+      const all = ensureUserDataBucket(target.id).transactions.slice();
+      const fromVal = fromId ? document.getElementById(fromId)?.value : '';
+      const toVal = toId ? document.getElementById(toId)?.value : '';
+
+      return all
+        .filter((tx) => {
+          if (fromVal && tx.date < fromVal) return false;
+          if (toVal && tx.date > toVal) return false;
+          return true;
+        })
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    }
+
+    function resetDateFilters(prefix) {
+      if (prefix === 'dash') {
+        document.getElementById('dashDateFrom').value = '';
+        document.getElementById('dashDateTo').value = '';
+        renderDashboard();
+      } else if (prefix === 'rep') {
+        document.getElementById('repDateFrom').value = '';
+        document.getElementById('repDateTo').value = '';
+        renderReports();
+      }
+    }
+
+    function renderHome() {
+      const target = getTargetUser();
+      if (!target) return;
+
+      document.getElementById('homeWelcomeTitle').textContent = appState.lang === 'km'
+        ? `សួស្តី, ${target.fullName}`
+        : `Hello, ${target.fullName}`;
+
+      const txs = ensureUserDataBucket(target.id).transactions;
+      const income = txs.filter((x) => x.type === 'income').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const expense = txs.filter((x) => x.type === 'expense').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const net = income - expense;
+      const risk = calculateRiskSnapshotForUser(target.id);
+
+      document.getElementById('kpiIncome').textContent = formatMoney(income);
+      document.getElementById('kpiExpense').textContent = formatMoney(expense);
+      const netEl = document.getElementById('kpiNet');
+      netEl.textContent = formatMoney(net);
+      netEl.className = `text-2xl font-extrabold mt-1.5 ${net >= 0 ? 'text-slate-900' : 'text-rose-600'}`;
+
+      const riskBadge = document.getElementById('kpiRiskBadge');
+      const riskStyleMap = {
+        GREEN: 'bg-emerald-100 text-emerald-800',
+        YELLOW: 'bg-amber-100 text-amber-800',
+        RED: 'bg-rose-100 text-rose-800'
+      };
+      riskBadge.className = `mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold ${riskStyleMap[risk.color]}`;
+      riskBadge.textContent = `${risk.emoji} ${appState.lang === 'km' ? risk.labelKm : risk.labelEn} (${risk.ratio}%)`;
+
+      const recentContainer = document.getElementById('homeRecentTxList');
+      const recent = txs.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6);
+      if (!recent.length) {
+        recentContainer.innerHTML = `<p class="py-6 text-center text-sm text-slate-400">${appState.lang === 'km' ? 'មិនទាន់មានប្រតិបត្តិការនៅឡើយទេ។' : 'No transactions yet.'}</p>`;
+        return;
+      }
+
+      recentContainer.innerHTML = recent.map((tx) => {
+        const isInc = tx.type === 'income';
+        return `
+          <div class="py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(tx.category)}</p>
+              <p class="text-xs text-slate-500">${escapeHtml(tx.date)} ${tx.note ? '• ' + escapeHtml(tx.note) : ''}</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="text-sm font-extrabold ${isInc ? 'text-emerald-600' : 'text-rose-600'}">
+                ${isInc ? '+' : '-'}${formatMoney(tx.amount)}
+              </span>
+              <button type="button" onclick="openEditTransactionModal('${tx.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 no-print">
+                ${appState.lang === 'km' ? 'កែប្រែ' : 'Edit'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDashboard() {
+      const target = getTargetUser();
+      if (!target || typeof Chart === 'undefined') return;
+
+      const txs = getFilteredTransactions('dashDateFrom', 'dashDateTo');
+      const income = txs.filter((x) => x.type === 'income').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const expense = txs.filter((x) => x.type === 'expense').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const profit = Math.max(0, income - expense);
+      const loss = Math.max(0, expense - income);
+
+      const risk = calculateRiskSnapshotForUser(target.id);
+      const statusEl = document.getElementById('dashRiskStatusText');
+      if (statusEl) {
+        statusEl.textContent = `${risk.emoji} ${appState.lang === 'km' ? risk.labelKm : risk.labelEn}`;
+      }
+
+      // 1. Income vs Expense Chart
+      if (charts.incomeExpense) charts.incomeExpense.destroy();
+      charts.incomeExpense = new Chart(document.getElementById('incomeExpenseChart'), {
+        type: 'bar',
+        data: {
+          labels: [I18N[appState.lang].kpiTotalIncome, I18N[appState.lang].kpiTotalExpense],
+          datasets: [{
+            label: '$',
+            data: [income, expense],
+            backgroundColor: ['#10b981', '#f43f5e'],
+            borderRadius: 10
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      // 2. Profit vs Loss Chart
+      if (charts.profitLoss) charts.profitLoss.destroy();
+      charts.profitLoss = new Chart(document.getElementById('profitLossChart'), {
+        type: 'bar',
+        data: {
+          labels: appState.lang === 'km' ? ['ចំណេញសុទ្ធ', 'ខាតសុទ្ធ'] : ['Net Profit', 'Net Loss'],
+          datasets: [{
+            label: '$',
+            data: [profit, loss],
+            backgroundColor: ['#0ea5e9', '#ef4444'],
+            borderRadius: 10
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      // 3. Category Breakdown Chart
+      const catMap = {};
+      txs.forEach((tx) => {
+        const key = tx.category || 'Other';
+        catMap[key] = (catMap[key] || 0) + Number(tx.amount || 0);
+      });
+      const catLabels = Object.keys(catMap);
+      const catValues = Object.values(catMap);
+
+      if (charts.category) charts.category.destroy();
+      charts.category = new Chart(document.getElementById('categoryBreakdownChart'), {
+        type: 'doughnut',
+        data: {
+          labels: catLabels.length ? catLabels : [appState.lang === 'km' ? 'គ្មានទិន្នន័យ' : 'No Data'],
+          datasets: [{
+            data: catValues.length ? catValues : [1],
+            backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#f97316']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // 4. Risk Level Chart (Green / Yellow / Red)
+      const greenVal = risk.color === 'GREEN' ? Math.max(25, risk.ratio) : 25;
+      const yellowVal = risk.color === 'YELLOW' ? Math.max(35, risk.ratio) : 25;
+      const redVal = risk.color === 'RED' ? Math.max(50, risk.ratio) : 20;
+
+      if (charts.risk) charts.risk.destroy();
+      charts.risk = new Chart(document.getElementById('riskLevelChart'), {
+        type: 'bar',
+        data: {
+          labels: appState.lang === 'km'
+            ? ['ពណ៌បៃតង (ទាប)', 'ពណ៌លឿង (មធ្យម)', 'ពណ៌ក្រហម (ខ្ពស់)']
+            : ['Green (Low)', 'Yellow (Medium)', 'Red (High)'],
+          datasets: [{
+            label: appState.lang === 'km' ? 'សន្ទស្សន៍ហានិភ័យ' : 'Risk Index',
+            data: [greenVal, yellowVal, redVal],
+            backgroundColor: ['#22c55e', '#eab308', '#ef4444'],
+            borderRadius: 10
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+    }
+
+    function openCategoryDropdown() {
+      filterCategoryDropdown();
+      document.getElementById('categoryDropdown').classList.remove('hidden');
+    }
+
+    function filterCategoryDropdown() {
+      const input = document.getElementById('txCategory');
+      const dropdown = document.getElementById('categoryDropdown');
+      const q = (input.value || '').trim().toLowerCase();
+
+      const matches = CATEGORY_OPTIONS.filter((item) =>
+        item.km.toLowerCase().includes(q) ||
+        item.en.toLowerCase().includes(q) ||
+        item.group.toLowerCase().includes(q)
+      );
+
+      if (!matches.length) {
+        dropdown.innerHTML = `<div class="px-3 py-2 text-xs text-slate-500">${appState.lang === 'km' ? 'បន្តវាយដើម្បីប្រើប្រភេទថ្មីផ្ទាល់ខ្លួន' : 'Keep typing to use custom category'}</div>`;
+        return;
+      }
+
+      dropdown.innerHTML = matches.map((item) => {
+        const display = appState.lang === 'km' ? item.km : `${item.km} (${item.en})`;
+        return `
+          <button type="button" onmousedown="selectCategoryOption('${escapeAttr(item.km)}')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-emerald-50 text-xs font-bold text-slate-800 flex items-center justify-between gap-2">
+            <span>${escapeHtml(display)}</span>
+            <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-100/80 px-2 py-0.5 rounded-full">${escapeHtml(item.group)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategoryOption(val) {
+      document.getElementById('txCategory').value = val;
+      document.getElementById('categoryDropdown').classList.add('hidden');
+    }
+
+    function handleAddTransaction(event) {
+      event.preventDefault();
+      const targetUser = getTargetUser();
+      if (!targetUser) return;
+
+      const type = document.getElementById('txType').value;
+      const category = document.getElementById('txCategory').value.trim();
+      const amount = Number(document.getElementById('txAmount').value);
+      const date = document.getElementById('txDate').value;
+      const note = document.getElementById('txNote').value.trim();
+
+      if (!category || !(amount > 0) || !date) return;
+
+      const bucket = ensureUserDataBucket(targetUser.id);
+      const newTx = {
+        id: 'tx_' + Date.now(),
+        type,
+        category,
+        amount,
+        date,
+        note
+      };
+      bucket.transactions.push(newTx);
+      saveState();
+
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txNote').value = '';
+      renderAllViews();
+      dispatchAutoRiskTelegramAlert(targetUser, txTypeActionLabel('add'), newTx);
+      showToast(appState.lang === 'km' ? 'បានរក្សាទុកប្រតិបត្តិការ និងផ្ញើ Telegram ស្វ័យប្រវត្តិ!' : 'Transaction saved & Telegram alert sent!');
+    }
+
+    function renderTransactionsTable() {
+      const target = getTargetUser();
+      const tbody = document.getElementById('allTransactionsBody');
+      if (!target || !tbody) return;
+
+      const txs = ensureUserDataBucket(target.id).transactions
+        .slice()
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      if (!txs.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">${appState.lang === 'km' ? 'មិនទាន់មានទិន្នន័យប្រតិបត្តិការទេ។' : 'No transactions found.'}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = txs.map((tx) => {
+        const isInc = tx.type === 'income';
+        return `
+          <tr>
+            <td class="py-3 px-3 whitespace-nowrap text-slate-600">${escapeHtml(tx.date)}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isInc ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                ${isInc ? I18N[appState.lang].typeIncome : I18N[appState.lang].typeExpense}
+              </span>
+            </td>
+            <td class="py-3 px-3 font-bold text-slate-900">${escapeHtml(tx.category)}</td>
+            <td class="py-3 px-3 text-slate-500">${escapeHtml(tx.note || '-')}</td>
+            <td class="py-3 px-3 text-right font-extrabold whitespace-nowrap ${isInc ? 'text-emerald-600' : 'text-rose-600'}">
+              ${isInc ? '+' : '-'}${formatMoney(tx.amount)}
+            </td>
+            <td class="py-3 px-3 text-right whitespace-nowrap no-print space-x-1.5">
+              <button type="button" onclick="openEditTransactionModal('${tx.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+                ${appState.lang === 'km' ? 'កែប្រែ' : 'Edit'}
+              </button>
+              <button type="button" onclick="deleteTransaction('${tx.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700">
+                ${appState.lang === 'km' ? 'លុប' : 'Delete'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openEditTransactionModal(txId) {
+      const target = getTargetUser();
+      if (!target) return;
+      const tx = ensureUserDataBucket(target.id).transactions.find((x) => x.id === txId);
+      if (!tx) return;
+
+      document.getElementById('editTxId').value = tx.id;
+      document.getElementById('editTxType').value = tx.type;
+      document.getElementById('editTxCategory').value = tx.category;
+      document.getElementById('editTxAmount').value = tx.amount;
+      document.getElementById('editTxDate').value = tx.date;
+      document.getElementById('editTxNote').value = tx.note || '';
+      document.getElementById('editTxModal').classList.remove('hidden');
+    }
+
+    function closeEditTransactionModal() {
+      document.getElementById('editTxModal').classList.add('hidden');
+    }
+
+    function handleSaveEditTransaction(event) {
+      event.preventDefault();
+      const targetUser = getTargetUser();
+      if (!targetUser) return;
+
+      const txId = document.getElementById('editTxId').value;
+      const bucket = ensureUserDataBucket(targetUser.id);
+      const tx = bucket.transactions.find((x) => x.id === txId);
+      if (!tx) return;
+
+      tx.type = document.getElementById('editTxType').value;
+      tx.category = document.getElementById('editTxCategory').value.trim();
+      tx.amount = Number(document.getElementById('editTxAmount').value);
+      tx.date = document.getElementById('editTxDate').value;
+      tx.note = document.getElementById('editTxNote').value.trim();
+
+      saveState();
+      closeEditTransactionModal();
+      renderAllViews();
+      dispatchAutoRiskTelegramAlert(targetUser, txTypeActionLabel('edit'), tx);
+      showToast(appState.lang === 'km' ? 'បានកែប្រែប្រតិបត្តិការ និងផ្ញើ Telegram ស្វ័យប្រវត្តិ!' : 'Transaction updated & Telegram alert sent!');
+    }
+
+    function deleteTransaction(txId) {
+      const targetUser = getTargetUser();
+      if (!targetUser) return;
+      const bucket = ensureUserDataBucket(targetUser.id);
+      bucket.transactions = bucket.transactions.filter((x) => x.id !== txId);
+      saveState();
+      renderAllViews();
+      showToast(appState.lang === 'km' ? 'បានលុបប្រតិបត្តិការរួចរាល់។' : 'Transaction deleted.');
+    }
+
+    function renderReports() {
+      const txs = getFilteredTransactions('repDateFrom', 'repDateTo');
+      const fromVal = document.getElementById('repDateFrom')?.value || '';
+      const toVal = document.getElementById('repDateTo')?.value || '';
+
+      const rangeEl = document.getElementById('reportRangeLabel');
+      if (fromVal || toVal) {
+        rangeEl.textContent = `${fromVal || '...'} → ${toVal || '...'}`;
+      } else {
+        rangeEl.textContent = appState.lang === 'km' ? 'ទិន្នន័យគ្រប់កាលបរិច្ឆេទទាំងអស់' : 'All Dates Included';
+      }
+
+      const income = txs.filter((x) => x.type === 'income').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const expense = txs.filter((x) => x.type === 'expense').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const net = income - expense;
+
+      document.getElementById('repTotalIncome').textContent = formatMoney(income);
+      document.getElementById('repTotalExpense').textContent = formatMoney(expense);
+      document.getElementById('repNetResult').textContent = formatMoney(net);
+
+      const badge = document.getElementById('reportStatusBadge');
+      if (net >= 0) {
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800';
+        badge.textContent = appState.lang === 'km' ? `ចំណេញសុទ្ធ ${formatMoney(net)}` : `Net Profit ${formatMoney(net)}`;
+      } else {
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800';
+        badge.textContent = appState.lang === 'km' ? `ខាតសុទ្ធ ${formatMoney(Math.abs(net))}` : `Net Loss ${formatMoney(Math.abs(net))}`;
+      }
+
+      const grouped = {};
+      txs.forEach((tx) => {
+        const key = tx.category || 'Uncategorized';
+        if (!grouped[key]) grouped[key] = { inc: 0, exp: 0 };
+        if (tx.type === 'income') grouped[key].inc += Number(tx.amount || 0);
+        else grouped[key].exp += Number(tx.amount || 0);
+      });
+
+      const tbody = document.getElementById('profitLossCategoryBody');
+      const keys = Object.keys(grouped);
+      if (!keys.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-5 text-center text-slate-400">${appState.lang === 'km' ? 'មិនមានទិន្នន័យក្នុងកាលបរិច្ឆេទនេះទេ។' : 'No records in this date range.'}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = keys.map((cat) => {
+        const g = grouped[cat];
+        const rowNet = g.inc - g.exp;
+        return `
+          <tr>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(cat)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-emerald-600">${formatMoney(g.inc)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-rose-600">${formatMoney(g.exp)}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold ${rowNet >= 0 ? 'text-slate-900' : 'text-rose-600'}">${formatMoney(rowNet)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function downloadReportPDF(kind) {
+      showToast(appState.lang === 'km'
+        ? `កំពុងរៀបចំឯកសារ PDF (${kind})...`
+        : `Preparing PDF document (${kind})...`);
+      setTimeout(() => {
+        window.print();
+      }, 250);
+    }
+
+    function renderSettings() {
+      const current = getCurrentUser();
+      const target = getTargetUser();
+      if (!current || !target) return;
+
+      const isAdmin = current.role === 'admin';
+      document.getElementById('adminSettingsPanel').classList.toggle('hidden', !isAdmin);
+
+      if (isAdmin) {
+        const select = document.getElementById('adminTargetUserSelect');
+        select.innerHTML = appState.users.map((u) =>
+          `<option value="${u.id}" ${u.id === target.id ? 'selected' : ''}>${escapeHtml(u.fullName)} (@${escapeHtml(u.username)}) - ${u.role}</option>`
+        ).join('');
+
+        document.getElementById('adminSelfFullName').value = current.fullName;
+        document.getElementById('adminSelfUsername').value = current.username;
+        try {
+          document.getElementById('adminSelfPassword').value = atob(current.passwordHash || '');
+        } catch (e) {
+          document.getElementById('adminSelfPassword').value = '';
+        }
+
+        const tbody = document.getElementById('adminUsersTableBody');
+        tbody.innerHTML = appState.users.map((u) => `
+          <tr>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(u.fullName)}</td>
+            <td class="py-2.5 px-3 text-slate-600">@${escapeHtml(u.username)}</td>
+            <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800">${escapeHtml(u.role)}</span></td>
+            <td class="py-2.5 px-3 text-right">
+              <button type="button" onclick="openAdminEditUserModal('${u.id}')" class="px-3 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+                ${appState.lang === 'km' ? 'កែប្រែ' : 'Edit'}
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // Family members list
+      const chips = document.getElementById('familyMembersChips');
+      const members = appState.users.filter((u) => u.role !== 'admin');
+      chips.innerHTML = members.map((m) =>
+        `<span class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">${escapeHtml(m.fullName)} (@${escapeHtml(m.username)})</span>`
+      ).join('');
+
+      // Telegram settings for target user
+      const tg = ensureUserDataBucket(target.id).telegram || {};
+      document.getElementById('tgBotTokenInput').value = tg.botToken || '';
+      document.getElementById('tgChatIdInput').value = tg.chatId || '';
+    }
+
+    function handleAdminTargetUserChange(userId) {
+      appState.adminTargetUserId = userId;
+      saveState();
+      renderAllViews();
+    }
+
+    function handleAdminSelfSave(event) {
+      event.preventDefault();
+      const current = getCurrentUser();
+      if (!current || current.role !== 'admin') return;
+
+      const fullName = document.getElementById('adminSelfFullName').value.trim();
+      const username = document.getElementById('adminSelfUsername').value.trim();
+      const password = document.getElementById('adminSelfPassword').value;
+
+      if (!fullName || !username || !password) return;
+      if (appState.users.some((u) => u.id !== current.id && u.username.toLowerCase() === username.toLowerCase())) {
+        showToast(appState.lang === 'km' ? 'ឈ្មោះអ្នកប្រើប្រាស់នេះមានរួចហើយ។' : 'Username already exists.');
+        return;
+      }
+
+      current.fullName = fullName;
+      current.username = username;
+      current.passwordHash = btoa(password);
+      saveState();
+      renderAllViews();
+      showToast(appState.lang === 'km' ? 'បានរក្សាទុកគណនី Admin ថ្មីរួចរាល់!' : 'Admin credentials updated!');
+    }
+
+    function openAdminEditUserModal(userId) {
+      const u = appState.users.find((x) => x.id === userId);
+      if (!u) return;
+      document.getElementById('adminEditUserId').value = u.id;
+      document.getElementById('adminEditFullName').value = u.fullName;
+      document.getElementById('adminEditUsername').value = u.username;
+      try {
+        document.getElementById('adminEditPassword').value = atob(u.passwordHash || '');
+      } catch (e) {
+        document.getElementById('adminEditPassword').value = '';
+      }
+      document.getElementById('adminEditRole').value = u.role || 'member';
+      document.getElementById('editUserModal').classList.remove('hidden');
+    }
+
+    function closeAdminEditUserModal() {
+      document.getElementById('editUserModal').classList.add('hidden');
+    }
+
+    function handleAdminSaveUserEdit(event) {
+      event.preventDefault();
+      const userId = document.getElementById('adminEditUserId').value;
+      const u = appState.users.find((x) => x.id === userId);
+      if (!u) return;
+
+      const fullName = document.getElementById('adminEditFullName').value.trim();
+      const username = document.getElementById('adminEditUsername').value.trim();
+      const password = document.getElementById('adminEditPassword').value;
+      const role = document.getElementById('adminEditRole').value;
+
+      if (appState.users.some((x) => x.id !== u.id && x.username.toLowerCase() === username.toLowerCase())) {
+        showToast(appState.lang === 'km' ? 'ឈ្មោះអ្នកប្រើប្រាស់នេះមានរួចហើយ។' : 'Username already exists.');
+        return;
+      }
+
+      u.fullName = fullName;
+      u.username = username;
+      if (password) u.passwordHash = btoa(password);
+      u.role = role;
+      saveState();
+      closeAdminEditUserModal();
+      renderAllViews();
+      showToast(appState.lang === 'km' ? 'បានកែប្រែព័ត៌មានយូស័ររួចរាល់!' : 'User account updated!');
+    }
+
+    function handleAddFamilyMember(event) {
+      event.preventDefault();
+      const fullName = document.getElementById('memberFullName').value.trim();
+      const username = document.getElementById('memberUsername').value.trim();
+      const password = document.getElementById('memberPassword').value;
+
+      if (!fullName || !username || !password) return;
+      if (appState.users.some((u) => u.username.toLowerCase() === username.toLowerCase())) {
+        showToast(appState.lang === 'km' ? 'ឈ្មោះអ្នកប្រើប្រាស់នេះមានរួចហើយ។' : 'Username already exists.');
+        return;
+      }
+
+      const member = {
+        id: 'u_' + Date.now(),
+        fullName,
+        username,
+        passwordHash: btoa(password),
+        role: 'member',
+        avatar: AVATAR_PRESETS[appState.users.length % AVATAR_PRESETS.length]
+      };
+
+      appState.users.push(member);
+      ensureUserDataBucket(member.id);
+      saveState();
+
+      document.getElementById('memberFullName').value = '';
+      document.getElementById('memberUsername').value = '';
+      document.getElementById('memberPassword').value = '';
+      renderSettings();
+      showToast(appState.lang === 'km' ? 'បានបង្កើតសមាជិកគ្រួសារថ្មី!' : 'Family member user created!');
+    }
+
+    function handleSaveTelegram(event) {
+      event.preventDefault();
+      const target = getTargetUser();
+      if (!target) return;
+
+      const botToken = document.getElementById('tgBotTokenInput').value.trim();
+      const chatId = document.getElementById('tgChatIdInput').value.trim();
+      const bucket = ensureUserDataBucket(target.id);
+      bucket.telegram = { botToken, chatId };
+      saveState();
+      showToast(appState.lang === 'km' ? 'បានរក្សាទុកការកំណត់ Telegram!' : 'Telegram settings saved!');
+    }
+
+    function txTypeActionLabel(action) {
+      if (appState.lang === 'km') {
+        return action === 'edit' ? 'កែប្រែប្រតិបត្តិការ' : 'ចុះប្រតិបត្តិការថ្មី';
+      }
+      return action === 'edit' ? 'Updated Transaction' : 'New Transaction';
+    }
+
+    function calculateRiskSnapshotForUser(userId) {
+      const txs = ensureUserDataBucket(userId).transactions;
+      const income = txs.filter((x) => x.type === 'income').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const expense = txs.filter((x) => x.type === 'expense').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const ratio = income > 0 ? Math.min(150, Math.round((expense / income) * 100)) : (expense > 0 ? 100 : 0);
+
+      if (ratio <= 50) {
+        return {
+          color: 'GREEN',
+          emoji: '🟢',
+          labelKm: 'ពណ៌បៃតង (ហានិភ័យទាប)',
+          labelEn: 'Green (Low Risk)',
+          ratio,
+          income,
+          expense,
+          balance: income - expense
+        };
+      }
+      if (ratio <= 85) {
+        return {
+          color: 'YELLOW',
+          emoji: '🟡',
+          labelKm: 'ពណ៌លឿង (ហានិភ័យមធ្យម)',
+          labelEn: 'Yellow (Medium Risk)',
+          ratio,
+          income,
+          expense,
+          balance: income - expense
+        };
+      }
+      return {
+        color: 'RED',
+        emoji: '🔴',
+        labelKm: 'ពណ៌ក្រហម (ហានិភ័យខ្ពស់)',
+        labelEn: 'Red (High Risk)',
+        ratio,
+        income,
+        expense,
+        balance: income - expense
+      };
+    }
+
+    function collectFamilyTelegramRecipients(targetUser) {
+      const recipients = [];
+      const seenChatKeys = new Set();
+
+      const candidates = [targetUser, ...appState.users].filter(Boolean);
+      candidates.forEach((u) => {
+        const tg = ensureUserDataBucket(u.id).telegram || {};
+        const token = String(tg.botToken || '').trim();
+        const chatId = String(tg.chatId || '').trim();
+        if (!token || !chatId) return;
+        const dedupKey = `${token}::${chatId}`;
+        if (seenChatKeys.has(dedupKey)) return;
+        seenChatKeys.add(dedupKey);
+        recipients.push({
+          userId: u.id,
+          fullName: u.fullName,
+          role: u.role,
+          botToken: token,
+          chatId
+        });
+      });
+
+      return recipients;
+    }
+
+    async function dispatchAutoRiskTelegramAlert(targetUser, actionText, tx) {
+      if (!targetUser) return;
+      const risk = calculateRiskSnapshotForUser(targetUser.id);
+      const recipients = collectFamilyTelegramRecipients(targetUser);
+      if (!recipients.length) return;
+
+      const sign = tx.type === 'income' ? '+' : '-';
+      const riskLabel = appState.lang === 'km' ? risk.labelKm : risk.labelEn;
+      const messageText = [
+        `${risk.emoji} <b>${appState.lang === 'km' ? 'ជូនដំណឹងហានិភ័យហិរញ្ញវត្ថុគ្រួសារ' : 'Family Financial Risk Alert'}</b>`,
+        `• <b>${appState.lang === 'km' ? 'សកម្មភាព' : 'Action'}:</b> ${actionText}`,
+        `• <b>${appState.lang === 'km' ? 'ម្ចាស់ទិន្នន័យ' : 'Account'}:</b> ${targetUser.fullName} (@${targetUser.username})`,
+        `• <b>${appState.lang === 'km' ? 'ប្រភេទ' : 'Category'}:</b> ${tx.category}`,
+        `• <b>${appState.lang === 'km' ? 'ចំនួនទឹកប្រាក់' : 'Amount'}:</b> ${sign}${formatMoney(tx.amount)} (${tx.date})`,
+        `• <b>${appState.lang === 'km' ? 'កម្រិតហានិភ័យ' : 'Risk Level'}:</b> <b>${riskLabel}</b> (${risk.ratio}%)`,
+        `• <b>${appState.lang === 'km' ? 'ចំណូល / ចំណាយ / សមតុល្យ' : 'Inc / Exp / Net'}:</b> ${formatMoney(risk.income)} / ${formatMoney(risk.expense)} / ${formatMoney(risk.balance)}`
+      ].join('\n');
+
+      for (const rec of recipients) {
+        try {
+          await fetch(`https://api.telegram.org/bot${encodeURIComponent(rec.botToken)}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              chat_id: rec.chatId,
+              text: messageText,
+              parse_mode: 'HTML'
+            })
+          });
+        } catch (err) {
+          // Ignore network/CORS errors in restricted browser sandboxes
+        }
+      }
+    }
+
+    function formatMoney(num) {
+      const n = Number(num || 0);
+      return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? '').replace(/'/g, "\\'");
+    }
+
+    function renderAllViews() {
+      renderProfileAndNav();
+      renderHome();
+      renderTransactionsTable();
+      renderReports();
+      renderSettings();
+      if (appState.activeView === 'dashboard') {
+        renderDashboard();
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const catInput = document.getElementById('txCategory');
+      const catDrop = document.getElementById('categoryDropdown');
+      if (catInput && catDrop && !catInput.contains(e.target) && !catDrop.contains(e.target)) {
+        catDrop.classList.add('hidden');
+      }
+    });
+
+    (function initApp() {
+      const today = new Date().toISOString().slice(0, 10);
+      const txDateEl = document.getElementById('txDate');
+      if (txDateEl && !txDateEl.value) txDateEl.value = today;
+
+      applyTranslations();
+      syncAuthVisibility();
+      if (getCurrentUser()) {
+        renderAllViews();
+      }
+    })();
+  </script>
+</body>
+</html>
