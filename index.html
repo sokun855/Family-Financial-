@@ -286,9 +286,20 @@
 
           <!-- Recent Transactions on Home -->
           <div class="glass-card rounded-3xl p-5 sm:p-6">
-            <div class="flex items-center justify-between mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <h4 class="text-base font-extrabold text-slate-900" data-i18n="recentTxTitle">ប្រតិបត្តិការថ្មីៗ</h4>
-              <button type="button" onclick="navigateTo('transactions')" class="text-xs font-bold text-emerald-700 hover:underline" data-i18n="seeAllBtn">មើលទាំងអស់ →</button>
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                <button type="button" onclick="downloadReportPDF('home')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition" data-i18n="downloadPdfBtn">
+                  ទាញយក PDF
+                </button>
+                <button type="button" onclick="downloadReportExcel('home')" class="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition" data-i18n="downloadExcelBtn">
+                  ទាញយក Excel
+                </button>
+                <button type="button" onclick="downloadReportDoc('home')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition" data-i18n="downloadDocBtn">
+                  ទាញយកឯកសារ (.DOC)
+                </button>
+                <button type="button" onclick="navigateTo('transactions')" class="text-xs font-bold text-emerald-700 hover:underline px-1" data-i18n="seeAllBtn">មើលទាំងអស់ →</button>
+              </div>
             </div>
             <div id="homeRecentTxList" class="divide-y divide-slate-100"></div>
           </div>
@@ -296,7 +307,7 @@
 
         <!-- 2. DASHBOARD VIEW -->
         <section id="view-dashboard" class="hidden space-y-6">
-          <!-- Filter & PDF Bar -->
+          <!-- Filter & Export Bar -->
           <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-end justify-between gap-4 no-print">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
               <div>
@@ -311,6 +322,8 @@
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="resetDateFilters('dash')" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50" data-i18n="clearFilterBtn">សម្អាតកាលបរិច្ឆេទ</button>
               <button type="button" onclick="downloadReportPDF('dashboard')" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow transition" data-i18n="downloadPdfBtn">ទាញយក PDF</button>
+              <button type="button" onclick="downloadReportExcel('dashboard')" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow transition" data-i18n="downloadExcelBtn">ទាញយក Excel</button>
+              <button type="button" onclick="downloadReportDoc('dashboard')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition" data-i18n="downloadDocBtn">ទាញយកឯកសារ (.DOC)</button>
             </div>
           </div>
 
@@ -351,11 +364,10 @@
 
         <!-- 3. TRANSACTIONS VIEW -->
         <section id="view-transactions" class="hidden space-y-6">
-          <div class="glass-card rounded-3xl p-5 sm:p-6">
+          <div class="glass-card rounded-3xl p-5 sm:p-6 no-print">
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mb-4" data-i18n="addTxFormTitle">ចុះបញ្ជីចំណូល / ចំណាយថ្មី</h3>
 
             <form onsubmit="handleAddTransaction(event)" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-              <!-- Type -->
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="txTypeLabel">ប្រភេទប្រតិបត្តិការ</label>
                 <select id="txType" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -364,7 +376,6 @@
                 </select>
               </div>
 
-              <!-- Category with Occupation Presets + Autocomplete/Custom Typing -->
               <div class="relative">
                 <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="txCategoryLabel">ប្រភេទ (ជ្រើសរើស ឬវាយបញ្ចូល)</label>
                 <input
@@ -380,19 +391,16 @@
                 <div id="categoryDropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-40 max-h-60 overflow-y-auto rounded-2xl bg-white border border-slate-200 shadow-xl p-1.5 space-y-0.5"></div>
               </div>
 
-              <!-- Amount -->
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="txAmountLabel">ចំនួនទឹកប្រាក់ ($)</label>
                 <input id="txAmount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
 
-              <!-- Date -->
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="txDateLabel">កាលបរិច្ឆេទ</label>
                 <input id="txDate" type="date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
 
-              <!-- Note -->
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="txNoteLabel">កំណត់សម្គាល់</label>
                 <input id="txNote" type="text" placeholder="ឧ. ថ្លៃម្ហូបប្រចាំថ្ងៃ..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -407,8 +415,43 @@
           </div>
 
           <!-- All Transactions Table -->
-          <div class="glass-card rounded-3xl p-5 sm:p-6 overflow-x-auto">
-            <h4 class="text-base font-extrabold text-slate-900 mb-4" data-i18n="allTxTableTitle">បញ្ជីចំណូល និងចំណាយទាំងអស់</h4>
+          <div id="transactionsReportCard" class="glass-card rounded-3xl p-5 sm:p-6 overflow-x-auto">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h4 class="text-base font-extrabold text-slate-900" data-i18n="allTxTableTitle">បញ្ជីចំណូល និងចំណាយទាំងអស់</h4>
+                <p id="txReportRangeLabel" class="text-xs text-slate-500 mt-0.5"></p>
+                <p id="txReportPrintMeta" class="hidden print:block text-xs text-slate-600 mt-1"></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                <button type="button" onclick="downloadTransactionsPDF()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow transition" data-i18n="downloadPdfBtn">
+                  ទាញយក PDF
+                </button>
+                <button type="button" onclick="downloadReportExcel('transactions')" class="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow transition" data-i18n="downloadExcelBtn">
+                  ទាញយក Excel
+                </button>
+                <button type="button" onclick="downloadReportDoc('transactions')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition" data-i18n="downloadDocBtn">
+                  ទាញយកឯកសារ (.DOC)
+                </button>
+              </div>
+            </div>
+
+            <!-- Date Range Filter for Income & Expense Report -->
+            <div class="mb-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-end justify-between gap-3 no-print">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="dateFromLabel">ចាប់ពីថ្ងៃទី</label>
+                  <input id="txDateFrom" type="date" onchange="renderTransactionsTable()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="dateToLabel">ដល់ថ្ងៃទី</label>
+                  <input id="txDateTo" type="date" onchange="renderTransactionsTable()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm" />
+                </div>
+              </div>
+              <button type="button" onclick="resetDateFilters('tx')" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 shrink-0" data-i18n="clearFilterBtn">
+                សម្អាតកាលបរិច្ឆេទ
+              </button>
+            </div>
+
             <table class="w-full text-left border-collapse min-w-[640px]">
               <thead>
                 <tr class="border-b border-slate-200 text-xs font-extrabold text-slate-500 uppercase">
@@ -440,7 +483,9 @@
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="resetDateFilters('rep')" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50" data-i18n="clearFilterBtn">សម្អាតកាលបរិច្ឆេទ</button>
-              <button type="button" onclick="downloadReportPDF('profit-loss')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition" data-i18n="downloadPdfBtn">ទាញយក PDF</button>
+              <button type="button" onclick="downloadReportPDF('profit-loss')" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow transition" data-i18n="downloadPdfBtn">ទាញយក PDF</button>
+              <button type="button" onclick="downloadReportExcel('profit-loss')" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow transition" data-i18n="downloadExcelBtn">ទាញយក Excel</button>
+              <button type="button" onclick="downloadReportDoc('profit-loss')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition" data-i18n="downloadDocBtn">ទាញយកឯកសារ (.DOC)</button>
             </div>
           </div>
 
@@ -487,7 +532,6 @@
 
         <!-- 5. SETTINGS VIEW -->
         <section id="view-settings" class="hidden space-y-6">
-          <!-- Admin Target User Switcher & User Management -->
           <div id="adminSettingsPanel" class="hidden space-y-6">
             <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
               <h3 class="text-base sm:text-lg font-extrabold text-slate-900" data-i18n="adminInspectTitle">ពិនិត្យមើលទិន្នន័យ និងរបាយការណ៍របស់យូស័រ (Admin)</h3>
@@ -496,7 +540,6 @@
               </div>
             </div>
 
-            <!-- Admin Self Account Edit -->
             <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
               <h3 class="text-base sm:text-lg font-extrabold text-slate-900" data-i18n="adminSelfEditTitle">កែប្រែឈ្មោះយូស័រ និងពាក្យសម្ងាត់ Admin ផ្ទាល់ខ្លួន</h3>
               <form onsubmit="handleAdminSelfSave(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -518,7 +561,6 @@
               </form>
             </div>
 
-            <!-- All Users Table for Admin -->
             <div class="glass-card rounded-3xl p-5 sm:p-6 overflow-x-auto">
               <h4 class="text-base font-extrabold text-slate-900 mb-4" data-i18n="allUsersListTitle">បញ្ជីយូស័រទាំងអស់ក្នុងប្រព័ន្ធ</h4>
               <table class="w-full text-left border-collapse min-w-[540px]">
@@ -535,11 +577,10 @@
             </div>
           </div>
 
-          <!-- Non-Admin Family Member Creation Panel -->
-      <div id="memberCreatePanel" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-        <h3 class="text-base sm:text-lg font-extrabold text-slate-900" data-i18n="addFamilyMemberTitle">បន្ថែម ឬបង្កើតយូស័រជាសមាជិកគ្រួសារ</h3>
-        <p id="familyGroupScopeHint" class="text-xs text-slate-500"></p>
-        <form onsubmit="handleAddFamilyMember(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div id="memberCreatePanel" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900" data-i18n="addFamilyMemberTitle">បន្ថែម ឬបង្កើតយូស័រជាសមាជិកគ្រួសារ</h3>
+            <p id="familyGroupScopeHint" class="text-xs text-slate-500"></p>
+            <form onsubmit="handleAddFamilyMember(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fullNameLabel">ឈ្មោះពេញ</label>
                 <input id="memberFullName" type="text" required placeholder="ឧ. សុខ ចាន់នី" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
@@ -559,7 +600,6 @@
             <div id="familyMembersChips" class="flex flex-wrap gap-2 pt-1"></div>
           </div>
 
-          <!-- Telegram Bot Settings -->
           <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
             <h3 class="text-base sm:text-lg font-extrabold text-slate-900" data-i18n="telegramSettingsTitle">ការកំណត់បូតតេឡេក្រាម (Telegram Bot)</h3>
             <p class="text-xs text-slate-500" data-i18n="telegramAutoRiskHint">
@@ -586,7 +626,7 @@
     </div>
   </div>
 
-  <!-- RECOVERY MODAL (Forgot Username / Forgot Password) -->
+  <!-- RECOVERY MODAL -->
   <div id="recoveryModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-md rounded-3xl bg-white shadow-2xl border border-slate-200 p-6 space-y-4">
       <div class="flex items-center justify-between">
@@ -757,6 +797,10 @@
         dateToLabel: 'ដល់ថ្ងៃទី',
         clearFilterBtn: 'សម្អាតកាលបរិច្ឆេទ',
         downloadPdfBtn: 'ទាញយក PDF',
+        downloadExcelBtn: 'ទាញយក Excel',
+        downloadDocBtn: 'ទាញយកឯកសារ (.DOC)',
+        homeReportTitle: 'របាយការណ៍សង្ខេបទូទៅគ្រួសារ',
+        txReportTitle: 'របាយការណ៍បញ្ជីចំណូល និងចំណាយលម្អិត',
         chartIncomeExpenseTitle: 'ក្រាបប្រៀបធៀប ចំណូល និងចំណាយ',
         chartProfitLossTitle: 'ក្រាបរបាយការណ៍ ចំណេញ និងខាត',
         chartCategoryTitle: 'ក្រាបចំណាយ និងចំណូលតាមប្រភេទ',
@@ -832,6 +876,10 @@
         dateToLabel: 'To Date',
         clearFilterBtn: 'Clear Dates',
         downloadPdfBtn: 'Download PDF',
+        downloadExcelBtn: 'Download Excel',
+        downloadDocBtn: 'Download Doc (.DOC)',
+        homeReportTitle: 'Family General Summary Report',
+        txReportTitle: 'Detailed Income & Expense Report',
         chartIncomeExpenseTitle: 'Income vs Expense Comparison',
         chartProfitLossTitle: 'Profit & Loss Report Chart',
         chartCategoryTitle: 'Category Breakdown Chart',
@@ -902,13 +950,53 @@
       };
     }
 
+    function safeStorageGet(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (e) {
+        // Ignore storage quota or sandbox errors
+      }
+    }
+
+    function safeSessionGet(key) {
+      try {
+        return window.sessionStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeSessionSet(key, value) {
+      try {
+        window.sessionStorage.setItem(key, value);
+      } catch (e) {
+        // Ignore session storage errors
+      }
+    }
+
+    function safeSessionRemove(key) {
+      try {
+        window.sessionStorage.removeItem(key);
+      } catch (e) {
+        // Ignore session storage errors
+      }
+    }
+
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = safeStorageGet(STORAGE_KEY);
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
         const base = createDefaultState();
-        const savedSessionUserId = sessionStorage.getItem(STORAGE_KEY + '_session_user');
+        const savedSessionUserId = safeSessionGet(STORAGE_KEY + '_session_user');
         const validSessionUser = savedSessionUserId && Array.isArray(parsed.users)
           ? parsed.users.find((u) => u.id === savedSessionUserId)
           : null;
@@ -916,7 +1004,6 @@
         return {
           ...base,
           ...parsed,
-          // Always default to logged-out on a fresh link/tab session unless authenticated in this session
           currentUserId: validSessionUser ? validSessionUser.id : null,
           users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : base.users,
           userData: parsed.userData && typeof parsed.userData === 'object' ? parsed.userData : base.userData
@@ -935,16 +1022,19 @@
     };
 
     function saveState() {
-      const persisted = {
-        ...appState,
-        // Do not persist an active logged-in session in shared localStorage across link opens
-        currentUserId: null
-      };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(persisted));
-      if (appState.currentUserId) {
-        sessionStorage.setItem(STORAGE_KEY + '_session_user', appState.currentUserId);
-      } else {
-        sessionStorage.removeItem(STORAGE_KEY + '_session_user');
+      try {
+        const persisted = {
+          ...appState,
+          currentUserId: null
+        };
+        safeStorageSet(STORAGE_KEY, JSON.stringify(persisted));
+        if (appState.currentUserId) {
+          safeSessionSet(STORAGE_KEY + '_session_user', appState.currentUserId);
+        } else {
+          safeSessionRemove(STORAGE_KEY + '_session_user');
+        }
+      } catch (e) {
+        // Ignore save errors
       }
     }
 
@@ -1055,6 +1145,7 @@
 
       errEl.classList.add('hidden');
       appState.currentUserId = found.id;
+      appState.activeView = 'home';
       appState.adminTargetUserId = found.role === 'admin' ? (appState.adminTargetUserId || found.id) : found.id;
       ensureUserDataBucket(found.id);
       saveState();
@@ -1091,6 +1182,7 @@
       appState.users.push(newUser);
       ensureUserDataBucket(newUser.id);
       appState.currentUserId = newUser.id;
+      appState.activeView = 'home';
       saveState();
       syncAuthVisibility();
       renderAllViews();
@@ -1099,7 +1191,8 @@
 
     function handleLogout() {
       appState.currentUserId = null;
-      sessionStorage.removeItem(STORAGE_KEY + '_session_user');
+      appState.activeView = 'home';
+      safeSessionRemove(STORAGE_KEY + '_session_user');
       saveState();
       syncAuthVisibility();
       document.getElementById('loginPassword').value = '';
@@ -1218,7 +1311,6 @@
       document.getElementById('topBarUserName').textContent = current.fullName;
       document.getElementById('drawerMeta').textContent = `@${current.username} • ${current.role.toUpperCase()}`;
 
-      const dict = I18N[appState.lang] || I18N.km;
       document.getElementById('pageHeaderTitle').textContent = 'Family Financial';
 
       const viewingBanner = document.getElementById('activeViewingBanner');
@@ -1305,6 +1397,10 @@
         document.getElementById('dashDateFrom').value = '';
         document.getElementById('dashDateTo').value = '';
         renderDashboard();
+      } else if (prefix === 'tx') {
+        document.getElementById('txDateFrom').value = '';
+        document.getElementById('txDateTo').value = '';
+        renderTransactionsTable();
       } else if (prefix === 'rep') {
         document.getElementById('repDateFrom').value = '';
         document.getElementById('repDateTo').value = '';
@@ -1373,93 +1469,93 @@
       const target = getTargetUser();
       if (!target || typeof Chart === 'undefined') return;
 
-      const txs = getFilteredTransactions('dashDateFrom', 'dashDateTo');
-      const income = txs.filter((x) => x.type === 'income').reduce((s, x) => s + Number(x.amount || 0), 0);
-      const expense = txs.filter((x) => x.type === 'expense').reduce((s, x) => s + Number(x.amount || 0), 0);
-      const profit = Math.max(0, income - expense);
-      const loss = Math.max(0, expense - income);
+      try {
+        const txs = getFilteredTransactions('dashDateFrom', 'dashDateTo');
+        const income = txs.filter((x) => x.type === 'income').reduce((s, x) => s + Number(x.amount || 0), 0);
+        const expense = txs.filter((x) => x.type === 'expense').reduce((s, x) => s + Number(x.amount || 0), 0);
+        const profit = Math.max(0, income - expense);
+        const loss = Math.max(0, expense - income);
 
-      const risk = calculateRiskSnapshotForUser(target.id);
-      const statusEl = document.getElementById('dashRiskStatusText');
-      if (statusEl) {
-        statusEl.textContent = `${risk.emoji} ${appState.lang === 'km' ? risk.labelKm : risk.labelEn}`;
+        const risk = calculateRiskSnapshotForUser(target.id);
+        const statusEl = document.getElementById('dashRiskStatusText');
+        if (statusEl) {
+          statusEl.textContent = `${risk.emoji} ${appState.lang === 'km' ? risk.labelKm : risk.labelEn}`;
+        }
+
+        if (charts.incomeExpense) charts.incomeExpense.destroy();
+        charts.incomeExpense = new Chart(document.getElementById('incomeExpenseChart'), {
+          type: 'bar',
+          data: {
+            labels: [I18N[appState.lang].kpiTotalIncome, I18N[appState.lang].kpiTotalExpense],
+            datasets: [{
+              label: '$',
+              data: [income, expense],
+              backgroundColor: ['#10b981', '#f43f5e'],
+              borderRadius: 10
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+
+        if (charts.profitLoss) charts.profitLoss.destroy();
+        charts.profitLoss = new Chart(document.getElementById('profitLossChart'), {
+          type: 'bar',
+          data: {
+            labels: appState.lang === 'km' ? ['ចំណេញសុទ្ធ', 'ខាតសុទ្ធ'] : ['Net Profit', 'Net Loss'],
+            datasets: [{
+              label: '$',
+              data: [profit, loss],
+              backgroundColor: ['#0ea5e9', '#ef4444'],
+              borderRadius: 10
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+
+        const catMap = {};
+        txs.forEach((tx) => {
+          const key = tx.category || 'Other';
+          catMap[key] = (catMap[key] || 0) + Number(tx.amount || 0);
+        });
+        const catLabels = Object.keys(catMap);
+        const catValues = Object.values(catMap);
+
+        if (charts.category) charts.category.destroy();
+        charts.category = new Chart(document.getElementById('categoryBreakdownChart'), {
+          type: 'doughnut',
+          data: {
+            labels: catLabels.length ? catLabels : [appState.lang === 'km' ? 'គ្មានទិន្នន័យ' : 'No Data'],
+            datasets: [{
+              data: catValues.length ? catValues : [1],
+              backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#f97316']
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        const greenVal = risk.color === 'GREEN' ? Math.max(25, risk.ratio) : 25;
+        const yellowVal = risk.color === 'YELLOW' ? Math.max(35, risk.ratio) : 25;
+        const redVal = risk.color === 'RED' ? Math.max(50, risk.ratio) : 20;
+
+        if (charts.risk) charts.risk.destroy();
+        charts.risk = new Chart(document.getElementById('riskLevelChart'), {
+          type: 'bar',
+          data: {
+            labels: appState.lang === 'km'
+              ? ['ពណ៌បៃតង (ទាប)', 'ពណ៌លឿង (មធ្យម)', 'ពណ៌ក្រហម (ខ្ពស់)']
+              : ['Green (Low)', 'Yellow (Medium)', 'Red (High)'],
+            datasets: [{
+              label: appState.lang === 'km' ? 'សន្ទស្សន៍ហានិភ័យ' : 'Risk Index',
+              data: [greenVal, yellowVal, redVal],
+              backgroundColor: ['#22c55e', '#eab308', '#ef4444'],
+              borderRadius: 10
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+      } catch (e) {
+        // Ignore chart rendering issues in restricted environments
       }
-
-      // 1. Income vs Expense Chart
-      if (charts.incomeExpense) charts.incomeExpense.destroy();
-      charts.incomeExpense = new Chart(document.getElementById('incomeExpenseChart'), {
-        type: 'bar',
-        data: {
-          labels: [I18N[appState.lang].kpiTotalIncome, I18N[appState.lang].kpiTotalExpense],
-          datasets: [{
-            label: '$',
-            data: [income, expense],
-            backgroundColor: ['#10b981', '#f43f5e'],
-            borderRadius: 10
-          }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-      });
-
-      // 2. Profit vs Loss Chart
-      if (charts.profitLoss) charts.profitLoss.destroy();
-      charts.profitLoss = new Chart(document.getElementById('profitLossChart'), {
-        type: 'bar',
-        data: {
-          labels: appState.lang === 'km' ? ['ចំណេញសុទ្ធ', 'ខាតសុទ្ធ'] : ['Net Profit', 'Net Loss'],
-          datasets: [{
-            label: '$',
-            data: [profit, loss],
-            backgroundColor: ['#0ea5e9', '#ef4444'],
-            borderRadius: 10
-          }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-      });
-
-      // 3. Category Breakdown Chart
-      const catMap = {};
-      txs.forEach((tx) => {
-        const key = tx.category || 'Other';
-        catMap[key] = (catMap[key] || 0) + Number(tx.amount || 0);
-      });
-      const catLabels = Object.keys(catMap);
-      const catValues = Object.values(catMap);
-
-      if (charts.category) charts.category.destroy();
-      charts.category = new Chart(document.getElementById('categoryBreakdownChart'), {
-        type: 'doughnut',
-        data: {
-          labels: catLabels.length ? catLabels : [appState.lang === 'km' ? 'គ្មានទិន្នន័យ' : 'No Data'],
-          datasets: [{
-            data: catValues.length ? catValues : [1],
-            backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ec4899', '#8b5cf6', '#14b8a6', '#f97316']
-          }]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
-
-      // 4. Risk Level Chart (Green / Yellow / Red)
-      const greenVal = risk.color === 'GREEN' ? Math.max(25, risk.ratio) : 25;
-      const yellowVal = risk.color === 'YELLOW' ? Math.max(35, risk.ratio) : 25;
-      const redVal = risk.color === 'RED' ? Math.max(50, risk.ratio) : 20;
-
-      if (charts.risk) charts.risk.destroy();
-      charts.risk = new Chart(document.getElementById('riskLevelChart'), {
-        type: 'bar',
-        data: {
-          labels: appState.lang === 'km'
-            ? ['ពណ៌បៃតង (ទាប)', 'ពណ៌លឿង (មធ្យម)', 'ពណ៌ក្រហម (ខ្ពស់)']
-            : ['Green (Low)', 'Yellow (Medium)', 'Red (High)'],
-          datasets: [{
-            label: appState.lang === 'km' ? 'សន្ទស្សន៍ហានិភ័យ' : 'Risk Index',
-            data: [greenVal, yellowVal, redVal],
-            backgroundColor: ['#22c55e', '#eab308', '#ef4444'],
-            borderRadius: 10
-          }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-      });
     }
 
     function openCategoryDropdown() {
@@ -1536,9 +1632,18 @@
       const tbody = document.getElementById('allTransactionsBody');
       if (!target || !tbody) return;
 
-      const txs = ensureUserDataBucket(target.id).transactions
-        .slice()
-        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const fromVal = document.getElementById('txDateFrom')?.value || '';
+      const toVal = document.getElementById('txDateTo')?.value || '';
+      const rangeEl = document.getElementById('txReportRangeLabel');
+      if (rangeEl) {
+        if (fromVal || toVal) {
+          rangeEl.textContent = `${fromVal || '...'} → ${toVal || '...'}`;
+        } else {
+          rangeEl.textContent = appState.lang === 'km' ? 'ទិន្នន័យគ្រប់កាលបរិច្ឆេទទាំងអស់' : 'All Dates Included';
+        }
+      }
+
+      const txs = getFilteredTransactions('txDateFrom', 'txDateTo');
 
       if (!txs.length) {
         tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">${appState.lang === 'km' ? 'មិនទាន់មានទិន្នន័យប្រតិបត្តិការទេ។' : 'No transactions found.'}</td></tr>`;
@@ -1683,13 +1788,241 @@
       }).join('');
     }
 
+    function getReportTransactionsByKind(kind) {
+      const target = getTargetUser();
+      if (!target) return [];
+      const all = ensureUserDataBucket(target.id).transactions.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      if (kind === 'dashboard') {
+        return getFilteredTransactions('dashDateFrom', 'dashDateTo');
+      }
+      if (kind === 'transactions') {
+        return getFilteredTransactions('txDateFrom', 'txDateTo');
+      }
+      if (kind === 'profit-loss') {
+        return getFilteredTransactions('repDateFrom', 'repDateTo');
+      }
+      if (kind === 'home') {
+        return all.slice(0, 6);
+      }
+      return all;
+    }
+
+    function buildReportDocumentHtml(kind) {
+      const dict = I18N[appState.lang] || I18N.km;
+      const target = getTargetUser();
+      const txs = getReportTransactionsByKind(kind);
+
+      const titleMap = {
+        home: dict.homeReportTitle,
+        dashboard: `${dict.navDashboard} - ${dict.profitLossReportTitle}`,
+        transactions: dict.txReportTitle,
+        'profit-loss': dict.profitLossReportTitle
+      };
+      const reportTitle = titleMap[kind] || dict.profitLossReportTitle;
+
+      const income = txs.filter((x) => x.type === 'income').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const expense = txs.filter((x) => x.type === 'expense').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const net = income - expense;
+
+      const grouped = {};
+      txs.forEach((tx) => {
+        const key = tx.category || 'Uncategorized';
+        if (!grouped[key]) grouped[key] = { inc: 0, exp: 0 };
+        if (tx.type === 'income') grouped[key].inc += Number(tx.amount || 0);
+        else grouped[key].exp += Number(tx.amount || 0);
+      });
+
+      const catRowsHtml = Object.keys(grouped).map((cat) => {
+        const g = grouped[cat];
+        const rowNet = g.inc - g.exp;
+        return `
+          <tr>
+            <td>${escapeHtml(cat)}</td>
+            <td style="text-align:right;color:#059669;">${formatMoney(g.inc)}</td>
+            <td style="text-align:right;color:#e11d48;">${formatMoney(g.exp)}</td>
+            <td style="text-align:right;font-weight:bold;">${formatMoney(rowNet)}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="4" style="text-align:center;">-</td></tr>`;
+
+      const txRowsHtml = txs.map((tx) => {
+        const isInc = tx.type === 'income';
+        return `
+          <tr>
+            <td>${escapeHtml(tx.date || '')}</td>
+            <td>${escapeHtml(isInc ? dict.typeIncome : dict.typeExpense)}</td>
+            <td>${escapeHtml(tx.category || '')}</td>
+            <td>${escapeHtml(tx.note || '-')}</td>
+            <td style="text-align:right;font-weight:bold;color:${isInc ? '#059669' : '#e11d48'};">${isInc ? '+' : '-'}${formatMoney(tx.amount)}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="5" style="text-align:center;">-</td></tr>`;
+
+      return `
+        <!DOCTYPE html>
+        <html lang="${appState.lang}">
+        <head>
+          <meta charset="UTF-8" />
+          <title>${escapeHtml(reportTitle)}</title>
+          <style>
+            body { font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', Arial, sans-serif; color: #0f172a; padding: 24px; }
+            h1 { margin: 0 0 6px; font-size: 20px; }
+            .meta { font-size: 12px; color: #475569; margin-bottom: 16px; }
+            .summary { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+            .summary td { border: 1px solid #cbd5e1; padding: 10px; font-weight: bold; }
+            table.data { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 12px; }
+            table.data th, table.data td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+            table.data th { background: #f1f5f9; }
+            h2 { font-size: 15px; margin: 16px 0 8px; }
+          </style>
+        </head>
+        <body>
+          <h1>${escapeHtml(reportTitle)}</h1>
+          <div class="meta">${target ? `${escapeHtml(target.fullName)} (@${escapeHtml(target.username)}) • ` : ''}${new Date().toLocaleString()}</div>
+          <table class="summary">
+            <tr>
+              <td>${escapeHtml(dict.kpiTotalIncome)}: <span style="color:#059669;">${formatMoney(income)}</span></td>
+              <td>${escapeHtml(dict.kpiTotalExpense)}: <span style="color:#e11d48;">${formatMoney(expense)}</span></td>
+              <td>${escapeHtml(dict.kpiNetProfit)}: <span>${formatMoney(net)}</span></td>
+            </tr>
+          </table>
+          <h2>${escapeHtml(dict.profitLossReportTitle)}</h2>
+          <table class="data">
+            <thead>
+              <tr>
+                <th>${escapeHtml(dict.colCategory)}</th>
+                <th style="text-align:right;">${escapeHtml(dict.kpiTotalIncome)}</th>
+                <th style="text-align:right;">${escapeHtml(dict.kpiTotalExpense)}</th>
+                <th style="text-align:right;">${escapeHtml(dict.kpiNetProfit)}</th>
+              </tr>
+            </thead>
+            <tbody>${catRowsHtml}</tbody>
+          </table>
+          <h2>${escapeHtml(dict.allTxTableTitle)}</h2>
+          <table class="data">
+            <thead>
+              <tr>
+                <th>${escapeHtml(dict.colDate)}</th>
+                <th>${escapeHtml(dict.colType)}</th>
+                <th>${escapeHtml(dict.colCategory)}</th>
+                <th>${escapeHtml(dict.colNote)}</th>
+                <th style="text-align:right;">${escapeHtml(dict.colAmount)}</th>
+              </tr>
+            </thead>
+            <tbody>${txRowsHtml}</tbody>
+          </table>
+        </body>
+        </html>
+      `;
+    }
+
     function downloadReportPDF(kind) {
       showToast(appState.lang === 'km'
         ? `កំពុងរៀបចំឯកសារ PDF (${kind})...`
         : `Preparing PDF document (${kind})...`);
       setTimeout(() => {
-        window.print();
-      }, 250);
+        try {
+          window.print();
+        } catch (e) {
+          // Ignore print sandbox restrictions
+        }
+      }, 200);
+    }
+
+    function downloadTransactionsPDF() {
+      try {
+        const target = getTargetUser();
+        const txs = getReportTransactionsByKind('transactions');
+        const income = txs.filter((x) => x.type === 'income').reduce((s, x) => s + Number(x.amount || 0), 0);
+        const expense = txs.filter((x) => x.type === 'expense').reduce((s, x) => s + Number(x.amount || 0), 0);
+        const net = income - expense;
+        const dict = I18N[appState.lang] || I18N.km;
+
+        const metaEl = document.getElementById('txReportPrintMeta');
+        if (metaEl) {
+          metaEl.textContent = `${target ? target.fullName + ' (@' + target.username + ') • ' : ''}${dict.kpiTotalIncome}: ${formatMoney(income)} | ${dict.kpiTotalExpense}: ${formatMoney(expense)} | ${dict.kpiNetProfit}: ${formatMoney(net)}`;
+        }
+
+        const htmlDoc = buildReportDocumentHtml('transactions');
+        const printWin = window.open('', '_blank', 'width=900,height=700');
+        if (printWin && printWin.document) {
+          printWin.document.open();
+          printWin.document.write(htmlDoc);
+          printWin.document.close();
+          printWin.focus();
+          showToast(appState.lang === 'km'
+            ? 'កំពុងបើកផ្ទាំងទាញយក PDF ចំណូល និងចំណាយ...'
+            : 'Opening Income & Expense PDF print view...');
+          setTimeout(() => {
+            try {
+              printWin.print();
+            } catch (e) {
+              window.print();
+            }
+          }, 250);
+          return;
+        }
+      } catch (e) {
+        // Fallback to current window print
+      }
+      downloadReportPDF('transactions');
+    }
+
+    function downloadReportExcel(kind) {
+      try {
+        const htmlDoc = buildReportDocumentHtml(kind);
+        const bodyContent = htmlDoc.replace(/^[\s\S]*<body[^>]*>|<\/body>[\s\S]*$/gi, '');
+        const excelContent = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                xmlns:x="urn:schemas-microsoft-com:office:excel"
+                xmlns="http://www.w3.org/TR/REC-html40">
+          <head>
+            <meta http-equiv="content-type" content="application/vnd.ms-excel; charset=UTF-8" />
+          </head>
+          <body>${bodyContent}</body>
+          </html>
+        `;
+        const blob = new Blob(['\ufeff', excelContent], { type: 'application/vnd.ms-excel;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const stamp = new Date().toISOString().slice(0, 10);
+        link.href = url;
+        link.download = `family-report-${kind}-${stamp}.xls`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(appState.lang === 'km'
+          ? 'បានទាញយកឯកសារ Excel (.XLS) រួចរាល់!'
+          : 'Excel file (.XLS) downloaded!');
+      } catch (e) {
+        showToast(appState.lang === 'km'
+          ? 'មិនអាចទាញយកឯកសារ Excel បានទេ។'
+          : 'Failed to download Excel file.');
+      }
+    }
+
+    function downloadReportDoc(kind) {
+      try {
+        const htmlDoc = buildReportDocumentHtml(kind);
+        const blob = new Blob(['\ufeff', htmlDoc], { type: 'application/msword;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const stamp = new Date().toISOString().slice(0, 10);
+        link.href = url;
+        link.download = `family-report-${kind}-${stamp}.doc`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(appState.lang === 'km'
+          ? 'បានទាញយកឯកសារ (.DOC) រួចរាល់!'
+          : 'Document (.DOC) downloaded!');
+      } catch (e) {
+        showToast(appState.lang === 'km'
+          ? 'មិនអាចទាញយកឯកសារបានទេ។'
+          : 'Failed to download document.');
+      }
     }
 
     function renderSettings() {
@@ -1729,7 +2062,6 @@
         `).join('');
       }
 
-      // Family members list (strictly members created under this family head/owner)
       const chips = document.getElementById('familyMembersChips');
       const familyOwnerId = target.role === 'member' && target.familyOwnerId ? target.familyOwnerId : target.id;
       const hintEl = document.getElementById('familyGroupScopeHint');
@@ -1751,7 +2083,6 @@
           ).join('')
         : `<span class="text-xs text-slate-400">${appState.lang === 'km' ? 'មិនទាន់មានសមាជិកគ្រួសារក្រោមគណនីនេះទេ។' : 'No family members created under this account yet.'}</span>`;
 
-      // Telegram settings for family owner / target user (shared family group)
       const tgOwnerId = target.role === 'member' && target.familyOwnerId ? target.familyOwnerId : target.id;
       const ownTg = ensureUserDataBucket(target.id).telegram || {};
       const sharedTg = ensureUserDataBucket(tgOwnerId).telegram || {};
@@ -1880,7 +2211,6 @@
       const chatId = document.getElementById('tgChatIdInput').value.trim();
       const familyOwnerId = target.role === 'member' && target.familyOwnerId ? target.familyOwnerId : target.id;
 
-      // Save on both target user and family owner bucket so all family members share the family group
       ensureUserDataBucket(target.id).telegram = { botToken, chatId };
       ensureUserDataBucket(familyOwnerId).telegram = { botToken, chatId };
       saveState();
@@ -1944,7 +2274,6 @@
         ? targetUser.familyOwnerId
         : targetUser.id;
 
-      // Include target user, family head/owner, and members belonging to this same family
       const familyIds = new Set([targetUser.id, familyOwnerId]);
       appState.users.forEach((u) => {
         if (u.familyOwnerId === familyOwnerId || u.familyOwnerId === targetUser.id) {
@@ -2029,13 +2358,17 @@
     }
 
     function renderAllViews() {
-      renderProfileAndNav();
-      renderHome();
-      renderTransactionsTable();
-      renderReports();
-      renderSettings();
-      if (appState.activeView === 'dashboard') {
-        renderDashboard();
+      try {
+        renderProfileAndNav();
+        renderHome();
+        renderTransactionsTable();
+        renderReports();
+        renderSettings();
+        if (appState.activeView === 'dashboard') {
+          renderDashboard();
+        }
+      } catch (e) {
+        // Prevent runtime errors from blanking the screen
       }
     }
 
@@ -2048,14 +2381,19 @@
     });
 
     (function initApp() {
-      const today = new Date().toISOString().slice(0, 10);
-      const txDateEl = document.getElementById('txDate');
-      if (txDateEl && !txDateEl.value) txDateEl.value = today;
+      try {
+        const today = new Date().toISOString().slice(0, 10);
+        const txDateEl = document.getElementById('txDate');
+        if (txDateEl && !txDateEl.value) txDateEl.value = today;
 
-      applyTranslations();
-      syncAuthVisibility();
-      if (getCurrentUser()) {
-        renderAllViews();
+        applyTranslations();
+        syncAuthVisibility();
+        if (getCurrentUser()) {
+          renderAllViews();
+        }
+      } catch (e) {
+        const authEl = document.getElementById('authScreen');
+        if (authEl) authEl.classList.remove('hidden');
       }
     })();
   </script>
