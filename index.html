@@ -54,26 +54,26 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
-            <div>
-              <h1 class="text-base font-extrabold tracking-tight" data-i18n="authBrandTitle">Family Financial Tracker</h1>
-              <p class="text-[11px] text-slate-300" data-i18n="authBrandSubtitle">គ្រប់គ្រងចំណូល-ចំណាយ និងហានិភ័យ</p>
+            <div class="min-w-0">
+              <h1 class="text-base font-extrabold tracking-tight whitespace-nowrap truncate" data-i18n="authBrandTitle">Family Financial</h1>
+              <p class="text-[11px] text-slate-300 whitespace-nowrap truncate" data-i18n="authBrandSubtitle">ចំណូល-ចំណាយគ្រួសារ</p>
             </div>
           </div>
 
           <!-- Compact Language Toggle -->
           <div class="inline-flex rounded-xl bg-slate-950/60 p-1 border border-slate-700/80 text-xs font-bold shrink-0">
-            <button type="button" onclick="setLanguage('km')" id="authLangKm" class="px-2.5 py-1 rounded-lg transition">ខ្មែរ</button>
-            <button type="button" onclick="setLanguage('en')" id="authLangEn" class="px-2.5 py-1 rounded-lg transition">EN</button>
+            <button type="button" onclick="setLanguage('km')" id="authLangKm" class="px-2.5 py-1 rounded-lg whitespace-nowrap transition">ខ្មែរ</button>
+            <button type="button" onclick="setLanguage('en')" id="authLangEn" class="px-2.5 py-1 rounded-lg whitespace-nowrap transition">EN</button>
           </div>
         </div>
 
         <!-- Auth Mode Tabs -->
         <div class="grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-950/50 p-1">
-          <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-xs font-bold bg-white text-slate-900 shadow transition" data-i18n="tabLogin">
-            ចូលប្រើប្រាស់
+          <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 px-2 rounded-xl text-xs font-bold whitespace-nowrap bg-white text-slate-900 shadow transition" data-i18n="tabLogin">
+            ចូលប្រើ
           </button>
-          <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition" data-i18n="tabRegister">
-            ចុះឈ្មោះថ្មី
+          <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2 px-2 rounded-xl text-xs font-bold whitespace-nowrap text-slate-300 hover:text-white transition" data-i18n="tabRegister">
+            ចុះឈ្មោះ
           </button>
         </div>
       </div>
@@ -82,26 +82,26 @@
       <div id="loginFormContainer" class="p-6 space-y-4">
         <form onsubmit="handleLogin(event)" class="space-y-3.5">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="usernameLabel">ឈ្មោះអ្នកប្រើប្រាស់</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1 whitespace-nowrap" data-i18n="usernameLabel">ឈ្មោះអ្នកប្រើប្រាស់</label>
             <input id="loginUsername" type="text" required autocomplete="username" placeholder="ឧ. dara_family" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="passwordLabel">ពាក្យសម្ងាត់</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1 whitespace-nowrap" data-i18n="passwordLabel">ពាក្យសម្ងាត់</label>
             <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="ឧ. mypass2026" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <p id="loginErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
 
-          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-lg shadow-emerald-600/25 transition" data-i18n="signInBtn">
-            ចូលប្រើប្រាស់ប្រព័ន្ធ
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold whitespace-nowrap shadow-lg shadow-emerald-600/25 transition" data-i18n="signInBtn">
+            ចូលប្រើប្រាស់
           </button>
         </form>
 
         <!-- Recovery Buttons Strictly Below Sign In -->
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
-          <button type="button" onclick="openRecoveryModal('username')" class="text-slate-600 hover:text-emerald-700 transition" data-i18n="forgotUsernameBtn">
-            ភ្លេចឈ្មោះអ្នកប្រើប្រាស់?
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs font-bold">
+          <button type="button" onclick="openRecoveryModal('username')" class="text-slate-600 hover:text-emerald-700 whitespace-nowrap transition" data-i18n="forgotUsernameBtn">
+            ភ្លេចឈ្មោះ?
           </button>
-          <button type="button" onclick="openRecoveryModal('password')" class="text-slate-600 hover:text-emerald-700 transition" data-i18n="forgotPasswordBtn">
+          <button type="button" onclick="openRecoveryModal('password')" class="text-slate-600 hover:text-emerald-700 whitespace-nowrap transition" data-i18n="forgotPasswordBtn">
             ភ្លេចពាក្យសម្ងាត់?
           </button>
         </div>
@@ -111,21 +111,21 @@
       <div id="registerFormContainer" class="hidden p-6">
         <form onsubmit="handleRegister(event)" class="space-y-3.5">
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fullNameLabel">ឈ្មោះពេញ</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1 whitespace-nowrap" data-i18n="fullNameLabel">ឈ្មោះពេញ</label>
             <input id="regFullName" type="text" required placeholder="ឧ. សុខ ដារ៉ា (Sok Dara)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="usernameLabel">ឈ្មោះអ្នកប្រើប្រាស់</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1 whitespace-nowrap" data-i18n="usernameLabel">ឈ្មោះអ្នកប្រើប្រាស់</label>
             <input id="regUsername" type="text" required placeholder="ឧ. dara_family" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="passwordLabel">ពាក្យសម្ងាត់</label>
+            <label class="block text-xs font-bold text-slate-700 mb-1 whitespace-nowrap" data-i18n="passwordLabel">ពាក្យសម្ងាត់</label>
             <input id="regPassword" type="password" required minlength="4" placeholder="ឧ. family2026" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <p id="registerErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
 
-          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-lg transition" data-i18n="createAccountBtn">
-            បង្កើតគណនីថ្មី
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold whitespace-nowrap shadow-lg transition" data-i18n="createAccountBtn">
+            បង្កើតគណនី
           </button>
         </form>
       </div>
@@ -536,9 +536,10 @@
           </div>
 
           <!-- Non-Admin Family Member Creation Panel -->
-          <div id="memberCreatePanel" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-            <h3 class="text-base sm:text-lg font-extrabold text-slate-900" data-i18n="addFamilyMemberTitle">បន្ថែម ឬបង្កើតយូស័រជាសមាជិកគ្រួសារ</h3>
-            <form onsubmit="handleAddFamilyMember(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+      <div id="memberCreatePanel" class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <h3 class="text-base sm:text-lg font-extrabold text-slate-900" data-i18n="addFamilyMemberTitle">បន្ថែម ឬបង្កើតយូស័រជាសមាជិកគ្រួសារ</h3>
+        <p id="familyGroupScopeHint" class="text-xs text-slate-500"></p>
+        <form onsubmit="handleAddFamilyMember(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fullNameLabel">ឈ្មោះពេញ</label>
                 <input id="memberFullName" type="text" required placeholder="ឧ. សុខ ចាន់នី" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
@@ -721,16 +722,16 @@
 
     const I18N = {
       km: {
-        authBrandTitle: 'Family Financial Tracker',
-        authBrandSubtitle: 'គ្រប់គ្រងចំណូល-ចំណាយ និងហានិភ័យ',
-        tabLogin: 'ចូលប្រើប្រាស់',
-        tabRegister: 'ចុះឈ្មោះថ្មី',
+        authBrandTitle: 'Family Financial',
+        authBrandSubtitle: 'ចំណូល-ចំណាយគ្រួសារ',
+        tabLogin: 'ចូលប្រើ',
+        tabRegister: 'ចុះឈ្មោះ',
         usernameLabel: 'ឈ្មោះអ្នកប្រើប្រាស់',
         passwordLabel: 'ពាក្យសម្ងាត់',
         fullNameLabel: 'ឈ្មោះពេញ',
-        signInBtn: 'ចូលប្រើប្រាស់ប្រព័ន្ធ',
-        createAccountBtn: 'បង្កើតគណនីថ្មី',
-        forgotUsernameBtn: 'ភ្លេចឈ្មោះអ្នកប្រើប្រាស់?',
+        signInBtn: 'ចូលប្រើប្រាស់',
+        createAccountBtn: 'បង្កើតគណនី',
+        forgotUsernameBtn: 'ភ្លេចឈ្មោះ?',
         forgotPasswordBtn: 'ភ្លេចពាក្យសម្ងាត់?',
         menuTitle: 'ម៉ឺនុយប្រព័ន្ធ',
         languageLabel: 'ភាសា / Language',
@@ -796,8 +797,8 @@
         resetPasswordBtn: 'កំណត់ពាក្យសម្ងាត់ថ្មី'
       },
       en: {
-        authBrandTitle: 'Family Financial Tracker',
-        authBrandSubtitle: 'Track Income, Expenses & Risk',
+        authBrandTitle: 'Family Financial',
+        authBrandSubtitle: 'Family Finance',
         tabLogin: 'Sign In',
         tabRegister: 'Sign Up',
         usernameLabel: 'Username',
@@ -805,8 +806,8 @@
         fullNameLabel: 'Full Name',
         signInBtn: 'Sign In',
         createAccountBtn: 'Create Account',
-        forgotUsernameBtn: 'Forgot Username?',
-        forgotPasswordBtn: 'Forgot Password?',
+        forgotUsernameBtn: 'Forgot User?',
+        forgotPasswordBtn: 'Forgot Pass?',
         menuTitle: 'System Menu',
         languageLabel: 'Language / ភាសា',
         navHome: 'Home',
@@ -844,7 +845,7 @@
         txDateLabel: 'Date',
         txNoteLabel: 'Note',
         saveTxBtn: 'Save Transaction',
-        allTxTableTitle: 'All Income & Expense Transactions',
+        allTxTableTitle: 'All Income & Expense Records',
         colDate: 'Date',
         colType: 'Type',
         colCategory: 'Category',
@@ -853,21 +854,21 @@
         colActions: 'Actions',
         profitLossReportTitle: 'Profit & Loss Report',
         adminInspectTitle: 'Inspect User Data & Reports (Admin)',
-        adminSelfEditTitle: 'Edit Admin Own Username & Password',
+        adminSelfEditTitle: 'Edit Admin Username & Password',
         allUsersListTitle: 'All System Users',
         roleLabel: 'Role',
         addFamilyMemberTitle: 'Add or Create Family Member User',
         addMemberBtn: 'Create Family Member',
         telegramSettingsTitle: 'Telegram Bot Settings',
-        telegramAutoRiskHint: 'Whenever a transaction is added or updated, the system analyzes the risk level (Green / Yellow / Red) and sends an automatic Telegram alert.',
+        telegramAutoRiskHint: 'Every time a transaction is added or edited, the system analyzes Green / Yellow / Red risk and automatically sends a Telegram alert.',
         saveTelegramBtn: 'Save Telegram',
         editTxModalTitle: 'Edit Transaction',
         editUserModalTitle: 'Edit User Account',
         cancelBtn: 'Cancel',
         saveBtn: 'Save',
-        recoveryUsernameDesc: 'Enter the registered full name to find your username.',
+        recoveryUsernameDesc: 'Enter the registered full name to look up the username.',
         findUsernameBtn: 'Find Username',
-        recoveryPasswordDesc: 'Enter your username and a new password.',
+        recoveryPasswordDesc: 'Enter the username and set a new password.',
         resetPasswordBtn: 'Reset Password'
       }
     };
@@ -1728,22 +1729,35 @@
         `).join('');
       }
 
-      // Family members list (only members belonging to current/target family)
+      // Family members list (strictly members created under this family head/owner)
       const chips = document.getElementById('familyMembersChips');
       const familyOwnerId = target.role === 'member' && target.familyOwnerId ? target.familyOwnerId : target.id;
-      const members = appState.users.filter((u) => {
-        if (u.id === current.id || u.id === target.id) return false;
-        if (u.role === 'admin') return false;
-        return u.familyOwnerId === familyOwnerId || u.familyOwnerId === current.id || u.familyOwnerId === target.id;
-      });
-      chips.innerHTML = members.map((m) =>
-        `<span class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">${escapeHtml(m.fullName)} (@${escapeHtml(m.username)})</span>`
-      ).join('');
+      const hintEl = document.getElementById('familyGroupScopeHint');
+      if (hintEl) {
+        const ownerUser = appState.users.find((u) => u.id === familyOwnerId) || target;
+        hintEl.textContent = appState.lang === 'km'
+          ? `បញ្ជីសមាជិកគ្រួសារក្រោមគណនី៖ ${ownerUser.fullName} (@${ownerUser.username}) — ប្រើ Telegram គ្រុបគ្រួសាររួមគ្នា។`
+          : `Family members under account: ${ownerUser.fullName} (@${ownerUser.username}) — shares family Telegram group.`;
+      }
 
-      // Telegram settings for target user
-      const tg = ensureUserDataBucket(target.id).telegram || {};
-      document.getElementById('tgBotTokenInput').value = tg.botToken || '';
-      document.getElementById('tgChatIdInput').value = tg.chatId || '';
+      const members = appState.users.filter((u) =>
+        u.id !== current.id &&
+        u.role === 'member' &&
+        u.familyOwnerId === familyOwnerId
+      );
+      chips.innerHTML = members.length
+        ? members.map((m) =>
+            `<span class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">${escapeHtml(m.fullName)} (@${escapeHtml(m.username)})</span>`
+          ).join('')
+        : `<span class="text-xs text-slate-400">${appState.lang === 'km' ? 'មិនទាន់មានសមាជិកគ្រួសារក្រោមគណនីនេះទេ។' : 'No family members created under this account yet.'}</span>`;
+
+      // Telegram settings for family owner / target user (shared family group)
+      const tgOwnerId = target.role === 'member' && target.familyOwnerId ? target.familyOwnerId : target.id;
+      const ownTg = ensureUserDataBucket(target.id).telegram || {};
+      const sharedTg = ensureUserDataBucket(tgOwnerId).telegram || {};
+      const activeTg = (ownTg.botToken && ownTg.chatId) ? ownTg : sharedTg;
+      document.getElementById('tgBotTokenInput').value = activeTg.botToken || '';
+      document.getElementById('tgChatIdInput').value = activeTg.chatId || '';
     }
 
     function handleAdminTargetUserChange(userId) {
@@ -1864,10 +1878,13 @@
 
       const botToken = document.getElementById('tgBotTokenInput').value.trim();
       const chatId = document.getElementById('tgChatIdInput').value.trim();
-      const bucket = ensureUserDataBucket(target.id);
-      bucket.telegram = { botToken, chatId };
+      const familyOwnerId = target.role === 'member' && target.familyOwnerId ? target.familyOwnerId : target.id;
+
+      // Save on both target user and family owner bucket so all family members share the family group
+      ensureUserDataBucket(target.id).telegram = { botToken, chatId };
+      ensureUserDataBucket(familyOwnerId).telegram = { botToken, chatId };
       saveState();
-      showToast(appState.lang === 'km' ? 'បានរក្សាទុកការកំណត់ Telegram!' : 'Telegram settings saved!');
+      showToast(appState.lang === 'km' ? 'បានរក្សាទុកការកំណត់ Telegram គ្រុបគ្រួសារ!' : 'Family group Telegram settings saved!');
     }
 
     function txTypeActionLabel(action) {
@@ -1923,7 +1940,22 @@
       const recipients = [];
       const seenChatKeys = new Set();
 
-      const candidates = [targetUser, ...appState.users].filter(Boolean);
+      const familyOwnerId = targetUser.role === 'member' && targetUser.familyOwnerId
+        ? targetUser.familyOwnerId
+        : targetUser.id;
+
+      // Include target user, family head/owner, and members belonging to this same family
+      const familyIds = new Set([targetUser.id, familyOwnerId]);
+      appState.users.forEach((u) => {
+        if (u.familyOwnerId === familyOwnerId || u.familyOwnerId === targetUser.id) {
+          familyIds.add(u.id);
+        }
+      });
+
+      const candidates = Array.from(familyIds)
+        .map((id) => appState.users.find((u) => u.id === id))
+        .filter(Boolean);
+
       candidates.forEach((u) => {
         const tg = ensureUserDataBucket(u.id).telegram || {};
         const token = String(tg.botToken || '').trim();
